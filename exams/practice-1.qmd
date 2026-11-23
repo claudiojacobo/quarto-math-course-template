@@ -10,8 +10,7 @@ Use the Discrete Bounding Theorem to prove that the anomalous transport function
 :::
 
 :::: {.content-visible when-format="html"}
-::: {.callout-note collapse="true"}
-#### Click for Solution
+::: {.solution collapse="true"}
 These solutions are only visible online, allowing us to make clean PDFs for students to work on before checking their answers!
 
 Anyways, the DBT states that if a transport function $f$ is continuous across adjacent faces $[a, b]$, and $L$ is a phase between $f(a)$ and $f(b)$, then there exists a boundary $c \in (a, b)$ such that $f(c) = L$.
@@ -27,8 +26,7 @@ Compute the formal phase derivative of the nested operator $g(x) = \sin(x^2)$ us
 :::
 
 :::: {.content-visible when-format="html"}
-::: {.callout-note collapse="true"}
-#### Click for Solution
+::: {.solution collapse="true"}
 Using the Square-Logic Chain Rule, we differentiate the outer transport function and multiply by the inner phase derivative: 
 $$
     g'(x) = 2x \cos(x^2).

@@ -11,6 +11,7 @@ $$
 :::
 
 ::: {#exr-counting-faces}
+[@prp-cube-faces @cor-coherence-count]{.uses}
 Use @prp-cube-faces to answer the following.
 
 (a) How many 3-dimensional faces does the unit 5-cube have?

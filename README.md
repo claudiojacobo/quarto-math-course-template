@@ -63,6 +63,7 @@ Change these, in roughly this order:
 | `macros.tex` | Your own math macros (delete the sample `\Hsq`). |
 | `references.bib` | Your references (cite with `@key`). |
 | `favicon.ico`, `robots.txt` | Your icon; instructions for which crawlers may read the site (by default, it turns away AI crawlers). |
+| `styles.css` | Your own CSS on top of mathkit's theme (it holds one example: a darker link color, for contrast). |
 
 When you are ready, replace the sample content in `notes/`, `homework/`, `exams/` and `handouts/` with your own material. Keep the files whose names start with `_` (`_homework-header.qmd`, `_exam-header.qmd`, …): they are shared headers that other pages include.
 
@@ -86,7 +87,7 @@ A hypersquare $\Hsq{n}$ satisfies exactly …
 :::
 ```
 
-The line doesn't appear on the page or in the PDF, and the map page itself is website-only. Render the whole site (`quarto render && quarto preview`) to update the map. Layouts, search, the List view and the rest are described under "Concept map" in mathkit's README.
+The line doesn't appear on the page or in the PDF, and the map page itself is website-only. Exercises join the map when they are connected: give one a `.uses` line of its own (as Homework 1's second exercise has), or list it in an item's. `.no-map` keeps any item off the map. Render the whole site (`quarto render && quarto preview`) to update the map. Layouts, search, the List view and the rest are described under "Concept map" in mathkit's README.
 
 **The map is optional**, and so are the `.uses` lines: without them the map still shows every item, just with no arrows between them. To leave the map out entirely, delete `concepts.qmd` and its line under `chapters:` in `_quarto.yml`. Any `.uses` lines you've written can stay; they never appear on the page or in the PDF.
 
@@ -117,7 +118,7 @@ The `[GRADETABLE]` line in `exams/_exam-header.qmd` becomes a table of questions
 ::::
 ```
 
-appears only in the instructor build (see `homework/hw-0.qmd`). Content inside `when-format="html"` appears only on the website, such as the clickable solutions in `exams/practice-1.qmd`, which keep the student PDF clean.
+appears only in the instructor build (see `homework/hw-0.qmd`). Content inside `when-format="html"` appears only on the website, such as the solutions in `exams/practice-1.qmd`, which keep the student PDF clean. They are `::: {.solution collapse="true"}`: closed until the reader opens them, with a click or from the keyboard (Quarto's collapsible callouts can't be reached by keyboard).
 
 **Blocks.** Colored boxes for remarks, warnings, tips and so on:
 
@@ -152,8 +153,8 @@ Use `\renewcommand` to change one of mathkit's.
 | `./build.sh --student` | Student PDF in `_site/`, split into `Exports/` |
 | `./build.sh --preview` | The instructor website, live-updating as you edit (add `--student` for the student one) |
 | `./build.sh --full` | Website and PDF together |
-| `./build.sh --accessible` | The student website, live, with an axe-core accessibility report on each page |
-| `./build.sh --tagged` | The accessible (tagged) PDF; slow, so only when you need it |
+| `./build.sh --accessible` | The student website, live, with an axe-core accessibility report at the bottom of each page (nothing is printed in the terminal) |
+| `./build.sh --tagged` | The accessible (tagged) PDF; slow, so only when you need it. Alone it renders only the PDF, and clears the website out of the folder; add `--full` to build both |
 
 **Publishing the website.** The student version is the default, so publishing never includes instructor material. With [Netlify](https://quarto.org/docs/publishing/netlify.html), for example:
 
@@ -161,12 +162,19 @@ Use `\renewcommand` to change one of mathkit's.
 quarto publish netlify
 ```
 
+That renders the site again first, with the ordinary PDF. To offer students the tagged PDF instead, build both formats with it and publish what you built:
+
+```bash
+./build.sh --full --tagged --student
+quarto publish netlify --no-render
+```
+
 See Quarto's [publishing guide](https://quarto.org/docs/publishing/) for other hosts.
 
 ## Accessibility
 
-+ **Website:** `./build.sh --accessible` lists problems axe-core finds on each page. Give every image alt text (`![Description of the image](picture.png)`, or `fig-alt` on a figure).
-+ **PDF:** `./build.sh --tagged` makes a tagged PDF (PDF/UA-2) in which every formula carries MathML. Check it with [veraPDF](https://verapdf.org) using the PDF/UA-2 profile. Tagging has a few requirements on how math is written (for example, `aligned` rather than `gathered`); they are listed under *Accessible PDF* in the [mathkit README](https://github.com/claudiojacobo/quarto-extensions/tree/main/mathkit/_extensions/mathkit#accessible-pdf).
++ **Website:** `./build.sh --accessible` opens the student website with a report at the bottom of every page: the problems axe-core finds on it, each with the element it concerns (hover over one to highlight it). Look at each page, in light and in dark mode. Give every image alt text (`![Description of the image](picture.png)`, or `fig-alt` on a figure).
++ **PDF:** `./build.sh --tagged` makes a tagged PDF (PDF/UA-2) in which every formula carries MathML. Check it with [veraPDF](https://verapdf.org) using the PDF/UA-2 profile. Tagging has a few requirements on how math is written (for example, `aligned` rather than `gathered`); they are listed under *Accessible PDF* in the [mathkit README](https://github.com/claudiojacobo/quarto-extensions/tree/main/mathkit/_extensions/mathkit#accessible-pdf). The split PDFs in `Exports/` are **not** tagged: splitting keeps the pages but not the tags, so the accessible copy of any one document is the whole course PDF, whose bookmarks lead to it.
 
 ## Updating mathkit
 
@@ -193,6 +201,7 @@ _quarto-accessible.yml    profile for --accessible (axe-core audit)
 _quarto-tagged.yml        profile for --tagged (accessible PDF)
 _variables.yml            course details used in headers and the syllabus  ← edit
 macros.tex                your math macros                                 ← edit
+styles.css                your CSS, after mathkit's theme                  ← edit
 index.qmd, references.qmd, references.bib
 notes/  homework/  exams/  handouts/  syllabus/                            ← your course
 build.sh                  builds, previews, splits PDFs

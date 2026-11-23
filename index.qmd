@@ -13,6 +13,7 @@ This is a sample course, made up to show what the template can do. Look for:
 + theorems, examples and proofs in the notes, with a table in @sec-polytopes and colored blocks in @sec-hypersquares;
 + a math macro defined by the course itself, $\Hsq{n}$, next to ones that come with the template, like $\Rb^n$;
 + homework with solutions that only the instructor build shows (@exr-hypotenuse-calculation);
++ a concept map of the notes (on the website), with a homework exercise on it beside the results it uses;
 + a practice exam whose solutions open with a click online but stay out of the PDF, and a midterm and quiz with automatic grade tables (instructor build only);
 + a syllabus filled in from `_variables.yml`.
 

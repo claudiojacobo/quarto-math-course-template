@@ -1,0 +1,14 @@
+/* styles.css: this course's own additions to mathkit's theme, loaded after it
+   (`css:` in _quarto.yml). Add your own rules here; mathkit's files in
+   _extensions/ are replaced when you update it, this file is not.
+
+   An example: the link color in light mode. Bootstrap's blue (#0d6efd) is
+   exactly 4.5:1 against white, the least WCAG AA allows for text, and less on
+   any tinted background (a callout, inline code). One shade darker passes
+   everywhere: #0a58ca is 6.4:1 on white and at least 5.6:1 on the tints.
+   Check any color you choose, e.g. with WebAIM's contrast checker. Dark mode's
+   links (#00bc8c on #222, 6.5:1) are left as they are. */
+body.quarto-light {
+  --bs-link-color-rgb: 10, 88, 202;       /* #0a58ca */
+  --bs-link-hover-color-rgb: 8, 66, 152;  /* #084298, on hover */
+}

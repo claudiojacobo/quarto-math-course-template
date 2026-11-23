@@ -47,12 +47,33 @@ The content.
 :::
 ```
 
+The header can also be a heading, `## A title {.block-header}`: it looks the
+same, and is then a real section heading (in the table of contents, with an
+anchor link, announced as a heading by screen readers). Either way, no
+`.mt-0` is needed. Blocks side by side in a `.grid` keep the same spacing as
+blocks one above the other.
+
 Block types: `info`, `code`, `success`, `attention`, `warning`, `danger`,
 `note`, `tip`, `current`, `scholar`, `personal`, and `school` (the school's
 colors). Quarto's theorem-like environments (`#def-`, `#thm-`, `#prp-`,
 `#lem-`, `#cor-`, `#exr-`, and `.proof`, `.remark`, `.solution`) each get a
 block style of their own; `.question` and `.counter-example` divs too. A proof's
 tombstone can be swapped for an icon: `::: {.proof .smile}` (see `_theorems.scss`).
+
+A solution can stay closed until the reader asks for it:
+
+```markdown
+::: {.solution collapse="true"}
+Differentiate the outer function, then …
+:::
+```
+
+On web pages this is the browser's own disclosure (`<details>`), styled as a
+solution: it opens with a click, or with Tab and then Enter or Space, and
+screen readers announce it. (Quarto's collapsible callouts can't be reached
+from the keyboard.) `collapse="false"` starts it open; `title="Hint"` changes
+the word. In the PDF it is an ordinary solution, printed in full: wrap it in
+`:::: {.content-visible when-format="html"}` to keep it out.
 
 ## Course machinery (both formats)
 
@@ -83,7 +104,7 @@ Its part page then has just the title, and the parts after it are I, II, … (`u
 
 ## Concept map
 
-For a book of notes: a map of every definition, theorem, proposition, lemma, corollary, conjecture and example (divs labelled `#def-…`, `#thm-…`, `#prp-…`, `#lem-…`, `#cor-…`, `#cnj-…`, `#exm-…`), with an arrow from A to B when B uses A. Readers hover an item to read it, click it to light up everything it rests on (and what uses it next), open it in the notes, drag, zoom, and switch layouts.
+For a book of notes: a map of every definition, theorem, proposition, lemma, corollary, conjecture and example (divs labelled `#def-…`, `#thm-…`, `#prp-…`, `#lem-…`, `#cor-…`, `#cnj-…`, `#exm-…`), and the exercises that matter (see below), with an arrow from A to B when B uses A. Readers hover an item to read it, click it to light up everything it rests on (and what uses it next), open it in the notes, drag, zoom, and switch layouts.
 
 An item's dependencies are what you declare, on a line of its own, as cross-references:
 
@@ -104,6 +125,17 @@ An item's label on the map is its title, or its number if it has none. `label="�
 ```markdown
 ::: {#prp-ring-basics label="Arithmetic in a ring"}
 ```
+
+**Exercises** (`#exr-…`) are on the map only when they're connected to something: an exercise with a `.uses` line of its own, or one that an item's `.uses` line lists. So a result students prove in the homework can be what a later theorem rests on, without stating it in the notes first:
+
+```markdown
+::: {#exr-hw3-socks-and-shoes}
+[@def-group]{.uses}
+Show that $(ab)^{-1} = b^{-1} a^{-1}$.
+:::
+```
+
+and in a later chapter, `[@exr-hw3-socks-and-shoes]{.uses}`. Exercises that are only practice stay off the map with no extra markup. The appendices (homework, practice exams) are read for exercises only, and an exercise there is named after its assignment: "Homework 3, Exercise 2" (the second exercise in the file whose title is "Homework 3"); its card opens the assignment. An exercise in a chapter is "Exercise 2.3", like the other kinds. Exercises have their own shape and color and an **Exercises** toggle (shown only when there are some). `.no-map` leaves any item off the map, connected or not, without a warning for the `.uses` lines that list it. Solutions (`.solution`) and anything shown or hidden by profile (`when-profile="instructor"`) never reach the map.
 
 The map goes on a page of its own, which has to be one of the book's chapters (a book renders only its chapters). `.web-only` (`web-only.lua`) leaves it out of the PDF:
 
@@ -128,27 +160,43 @@ book:
     - index.qmd
     - concepts.qmd
     # …
-  sidebar:
-    tools:
-      - icon: diagram-3
-        href: concepts.html
-        aria-label: "Concept map"
-        text: "Concept map"
 ```
 
-Layouts: **Clusters** (the default: chapters attract each other in proportion to the arrows between them), **Dependencies** (a chapter sits one column right of the deepest chapter it uses), **Book order** (rows in reading order, a row per part) and **Free** (no chapters; the items find their own places, and chapter titles are hidden). **Show chapters** outlines each chapter, colored by part. `{{< concept-map layout="book" outline="false" >}}` sets what a reader sees first (`clusters`, `depth`, `book`, `free`); each reader's own choices are remembered in their browser. `concepts.html#thm-lagrange` opens the map focused on that item. The layouts' tuning (spacing, how hard items are pulled to their chapter) is at the top of `concept-map.js`; the simulation's (forces, zoom limits) at the top of `graph-view.js`, the viewer underneath, which knows nothing about theorems (see *The map viewer* below).
+It appears in the sidebar's contents like any chapter. (A sidebar button works too, if you'd rather have the map out of the contents: `sidebar: tools: [{icon: diagram-3, href: concepts.html, text: "Concept map"}]`.)
+
+Layouts: **Clusters** (the default: chapters attract each other in proportion to the arrows between them), **Dependencies** (a chapter sits one column right of the deepest chapter it uses), **Book order** (rows in reading order, a row per part) and **Free** (no chapters; the items find their own places, and chapter titles are hidden). **Show chapters** outlines each chapter, colored by part. `concepts.html#thm-lagrange` opens the map focused on that item. The layouts' tuning (spacing, how hard items are pulled to their chapter) is at the top of `concept-map.js`; the simulation's (forces, zoom limits) at the top of `graph-view.js`, the viewer underneath, which knows nothing about theorems (see *The map viewer* below).
+
+The shortcode's options, all optional, set what a reader sees first and tune the look; each reader's own choices (layout, outlines, examples, exercises) are then remembered in their browser:
+
+```markdown
+{{< concept-map layout="book" examples="false" theorem-size="1.4" edge-width="1.8" >}}
+```
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| `layout` | the first layout: `clusters`, `depth`, `book` or `free` | `clusters` |
+| `outline` | chapter outlines (**Show chapters**) at first | `true` |
+| `examples`, `exercises` | examples, exercises shown at first (`"false"`: hidden until the reader turns them on) | `true` |
+| `definition-size`, `theorem-size`, `proposition-size`, `lemma-size`, `corollary-size`, `conjecture-size`, `example-size`, `exercise-size` | a factor on that kind's usual size, which grows with how many items use it (`1.4`: 40% bigger) | `1` |
+| `edge-width` | the arrows' width in pixels (lit: 1.7 times it) | `1.3` |
+| `drag-heat` | how much dragging an item stirs the rest of the map, from `0` (only it, and what it bumps into, moves) to `1` | `0.3` |
+| `settle-time` | seconds the map takes to come to rest once a dragged item is let go; it then glides to a stop | `3` |
+
+`drag-heat` and `settle-time` belong to the map viewer, so cjgg's genealogy and course map take them too (with their own defaults).
 
 - **Search.** As you type, the items whose name, title, label or statement contain every word stay lit and the rest dim; Enter (Shift+Enter) steps through them in book order, showing each one's card.
 - **List view.** The same information as text: a heading per chapter, and for each item a link into the notes, its title, what it uses and what uses it (as links within the list), and its statement. It is plain HTML in the page (`concept-map.lua` writes it), so it is what a screen reader reads, it works from the keyboard and without JavaScript, and search filters it too. The Map/List switch is the first control on the toolbar; "Show on the map" goes back to the map, focused on that item.
 - **Full screen.** The toolbar's last button. Esc leaves; where a browser can't do full screen (an iPhone), the map fills the window instead.
 - **Keyboard.** The map is one Tab stop; the arrow keys move through the items in book order (Home/End: first and last), the card following, and Enter or Space focuses one. `concepts.html#cm-item-thm-lagrange` opens the List view at an item.
-- **Esc** clears, in turn, the focused item, the search, and full screen. Each reader's view, layout and chapter outlines are remembered in their browser. Printing the page prints the list, statements open.
+- **The card** keeps clear of the item it's about and of the pointer: it moves to the other side (or, on a small map, becomes shorter, along the top or the bottom) rather than cover what you're pointing at.
+- **Loading.** The map is drawn as soon as its part of the page has been read (it doesn't wait for MathJax or the rest of the page), already settled: the layout comes to rest before it's shown, so nothing moves or is redrawn until you do something. Until then its place on the page is kept, and the list waits out of sight. If a map is slow to appear, `GraphView.timings()` in the browser's console says where the time went (milliseconds since the page was asked for: `create`, `built`, `settled`, `shown`, `painted`, and `math` once its labels are typeset).
+- **Esc** clears, in turn, the focused item, the search, and full screen. Each reader's view, layout and chapter outlines are remembered in their browser. Printing the page prints the list, statements open (their math is typeset first, which on a big map takes a moment before the print dialog appears).
 
 The map is built when its page renders, from the chapter files listed in `_quarto.yml`. `quarto preview` re-renders only the page you edit, so render the whole book to update it.
 
 ### The map viewer
 
-`graph-view.js` (with `graph-view.css`) is the concept map's viewer, and knows nothing about theorems: given nodes and arrows, it runs the force simulation and does the panning and zooming, dragging, highlighting, card, search, List view, full screen, keyboard and links. `concept-map.js` is what makes it a concept map: chapters and the four layouts, shapes by kind, the legend, chapter outlines, what lights up, what the card says, the Examples toggle. Another kind of map is another such script calling `GraphView.create(root, spec)`; the comment at the top of `graph-view.js` lists what `spec` can say. Its classes all start with `cm-`.
+`graph-view.js` (with `graph-view.css`) is the concept map's viewer, and knows nothing about theorems: given nodes and arrows, it runs the force simulation and does the panning and zooming, dragging, highlighting, card, search, List view, full screen, keyboard and links. `concept-map.js` is what makes it a concept map: chapters and the four layouts, shapes by kind, the legend, chapter outlines, what lights up, what the card says, the Examples toggle. Another kind of map is another such script calling `GraphView.create(root, spec)` (cjgg has two: the genealogy and the course map); the comment at the top of `graph-view.js` lists what `spec` can say, including arrows without heads (`edge`) and waypoint nodes the keyboard and search skip (`passive`). Its classes all start with `cm-`. A page can hold maps of different kinds (cjgg's genealogy and course map, say): each draws its own arrowheads.
 
 `tools/check-concept-map.mjs`, in the repository, checks that a change to either leaves the concept map exactly as it was (see its comment).
 

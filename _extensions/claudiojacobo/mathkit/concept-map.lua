@@ -13,13 +13,38 @@ its definitions, theorems, propositions, lemmas, corollaries and examples
 and there is an arrow from A to B when B's line [@… @…]{.uses} lists A.
 concept-map.js draws the map from this data, with graph-view.js.
 
+Exercises (#exr-…) are on the map only when they're connected: an exercise
+with a .uses line of its own, or one that an item's .uses line lists (a
+result students prove in the homework, say). The rest (computations, drill)
+stay off. Exercises in the book's appendices (homework, practice exams) are
+read too, and named after their assignment: "Homework 3, Exercise 2" (the
+second exercise in the file whose title is "Homework 3"); an exercise in a
+chapter is "Exercise 2.3", like the other kinds. Any item with the class
+.no-map is left off.
+
+Instructor-only content (.solution divs, and anything shown or hidden by
+profile: .content-visible when-profile="instructor") is never on the map.
+
 A label="…" is for a title too long for the map, or an item without a title:
   ::: {#prp-ring-basics label="Arithmetic in a ring"}
 It may contain math ($…$), as titles may.
 
-Options: {{< concept-map layout="book" outline="false" >}} sets what a
-reader sees first (layouts: clusters, depth, book, free; outlines on unless
-outline="false"). The reader's own choices are remembered in their browser.
+Options, all optional: {{< concept-map layout="book" examples="false" theorem-size="1.4" >}}
+  layout          what a reader sees first: clusters, depth, book or free [clusters]
+  outline         chapter outlines ("Show chapters") at first [true]
+  examples        examples shown at first [true]
+  exercises       exercises shown at first [true]
+  definition-size, theorem-size, proposition-size, lemma-size, corollary-size,
+  conjecture-size, example-size, exercise-size
+                  a factor on that kind's usual size (which grows with how many
+                  items use it): theorem-size="1.4" makes theorems 40% bigger [1]
+  edge-width      the arrows' width, in pixels (lit: 1.7 times it) [1.3]
+  drag-heat       how much dragging a node stirs the rest of the map, from 0
+                  (only it, and what it bumps into, moves) to 1 [0.3]
+  settle-time     seconds the map takes to come to rest once a dragged node is
+                  let go (it then glides to a stop) [3]
+The reader's own choices (layout, outlines, examples, exercises) are then
+remembered in their browser.
 
 The page also gets the same information as a list (headings by chapter; for
 each item its title, what it uses, what uses it, and its statement), as plain
@@ -40,8 +65,15 @@ only the page you edit, so render the whole book to update the map.
 
 local KINDS = {
   def = "Definition", thm = "Theorem", prp = "Proposition", lem = "Lemma",
-  cor = "Corollary", exm = "Example", cnj = "Conjecture",
+  cor = "Corollary", exm = "Example", cnj = "Conjecture", exr = "Exercise",
 }
+
+-- Blocks for the instructor only, which must never reach the map: solutions,
+-- and anything shown or hidden by profile.
+local function instructor_only(el)
+  return el.classes:includes("solution") or el.attributes["when-profile"] ~= nil
+    or el.attributes["unless-profile"] ~= nil
+end
 
 local function read_file(path)
   local f = io.open(path, "r")
@@ -64,26 +96,53 @@ local function expand_includes(text, root, dir, depth)
   end))
 end
 
+-- Code cells as plain code blocks: ```{sage} (with or without options) isn't
+-- Pandoc's own syntax, Quarto turns it into a cell before Pandoc reads the
+-- file, and read as it stands it can swallow what follows it (a "#| …" or
+-- "# comment" line is a heading to Pandoc), items and all.
+local function plain_code_cells(text)
+  return (("\n" .. text):gsub("(\n[ \t]*```+)[ \t]*{(%a[%w_%-]*)[^}\n]*}([ \t]*\n)", "%1%2%3"):sub(2))
+end
+
+-- The text without its fenced code blocks (whose lines are code, not markdown).
+local function outside_code(text)
+  local out, fence = {}, nil
+  for line in (text .. "\n"):gmatch("([^\n]*)\n") do
+    local f = line:match("^%s*(```+)") or line:match("^%s*(~~~+)")
+    if fence then
+      if f and f:sub(1, 1) == fence:sub(1, 1) and #f >= #fence and line:match("^%s*[`~]+%s*$") then fence = nil end
+    elseif f then
+      fence = f
+    else
+      out[#out + 1] = line
+    end
+  end
+  return table.concat(out, "\n")
+end
+
 -- The project's _quarto.yml: the chapter files of the book, in order (parts
--- flattened), each with the title of its part ("" outside any part), and the
--- bibliography files.
+-- flattened), each with the title of its part ("" outside any part), then the
+-- appendices' (appendix = true), and the bibliography files.
 local function project(root)
   local text = read_file(pandoc.path.join({ root, "_quarto.yml" }))
   if not text then return { chapters = {}, bibliography = {} } end
   local meta = pandoc.read("---\n" .. text .. "\n---\n", "markdown").meta
   local files = {}
-  local function walk(list, part)
+  local function walk(list, part, appendix)
     if not list then return end
     for _, item in ipairs(list) do
       local ty = pandoc.utils.type(item)
       if ty == "Inlines" or ty == "string" then
-        files[#files + 1] = { file = pandoc.utils.stringify(item), part = part }
-      elseif ty == "table" then            -- a part: { part = …, chapters = … }
-        walk(item.chapters, item.part and pandoc.utils.stringify(item.part) or part)
+        files[#files + 1] = { file = pandoc.utils.stringify(item), part = part, appendix = appendix }
+      elseif ty == "table" then            -- a part: { part = …, chapters = … } (appendices: contents)
+        walk(item.chapters or item.contents, item.part and pandoc.utils.stringify(item.part) or part, appendix)
       end
     end
   end
-  if meta.book then walk(meta.book.chapters, "") end
+  if meta.book then
+    walk(meta.book.chapters, "", false)
+    walk(meta.book.appendices, "", true)
+  end
   local bib = {}
   local b = meta.bibliography
   if b then
@@ -139,8 +198,11 @@ local function plain(inlines)
   }))
 end
 
-local function html(blocks)
-  local out = pandoc.write(pandoc.Pandoc(blocks), "html", { html_math_method = "mathjax" })
+-- prefix: for the ids the HTML gets (a footnote's, a code block's), which
+-- must differ from one statement to the next on the same page
+local function html(blocks, prefix)
+  local out = pandoc.write(pandoc.Pandoc(blocks), "html", { html_math_method = "mathjax", identifier_prefix = prefix or "" })
+  if prefix then out = out:gsub(' id="footnotes"', ' id="' .. prefix .. 'footnotes"') end
   return (out:gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
@@ -190,6 +252,7 @@ local function collect(root, page)
   end
 
   local chapters, nodes, by_id = {}, {}, {}
+  local off = {}                          -- id -> { name, url } of an item left off the map
   local headers = {}                      -- id -> { text = "Chapter 3" or the title, url = … }
   local refs_file = nil                   -- the chapter holding the bibliography (its {#refs} div)
   local number = 0
@@ -197,9 +260,27 @@ local function collect(root, page)
     local file = entry.file
     local text = read_file(pandoc.path.join({ root, file }))
     if text then
-      text = expand_includes(text, root, pandoc.path.directory(file))
+      text = plain_code_cells(expand_includes(text, root, pandoc.path.directory(file)))
       local doc = pandoc.read(text, "markdown")
-      local chapter = { file = file, part = entry.part, title = "", titleHtml = "", number = nil }
+      -- A check on the reading itself: every "::: {#id}" in the file should
+      -- have come out as a div. If one didn't, something before it was read
+      -- differently than Quarto reads it, and items are missing from the map.
+      -- (One in a code block is code: a guide showing how to write an item.)
+      local read_ids, unread = {}, {}
+      doc.blocks:walk({ Div = function(div) if div.identifier ~= "" then read_ids[div.identifier] = true end end })
+      for id in ("\n" .. outside_code(text)):gmatch("\n:::+[ \t]*{#([%w_%-]+)") do
+        if not read_ids[id] then unread[#unread + 1] = id end
+      end
+      if #unread > 0 then
+        quarto.log.warning("concept map: " .. file .. ": " .. #unread .. " item(s) couldn't be read and are missing from the map, starting at #"
+          .. unread[1] .. " (look just before it for something unusual: an unclosed block, an odd code fence)")
+      end
+      doc.blocks = doc.blocks:walk({
+        Div = function(div) if instructor_only(div) then return {} end end,
+        Span = function(span) if instructor_only(span) then return {} end end,
+      })
+      local chapter = { file = file, part = entry.part, title = "", titleHtml = "", number = nil,
+                        appendix = entry.appendix or nil }
       local h1 = nil
       for _, b in ipairs(doc.blocks) do
         if b.t == "Header" and b.level == 1 then h1 = b; break end
@@ -209,7 +290,9 @@ local function collect(root, page)
         chapter.title = plain(title_inlines)
         chapter.titleHtml = html({ pandoc.Plain(title_inlines) })
       end
-      if h1 and h1.classes:includes("chapter-zero") then
+      if entry.appendix then
+        -- an assignment: no chapter number; its exercises are named after its title
+      elseif h1 and h1.classes:includes("chapter-zero") then
         chapter.number = 0                  -- see chapter-zero.lua
       elseif not (h1 and h1.classes:includes("unnumbered")) then
         number = number + 1
@@ -219,6 +302,7 @@ local function collect(root, page)
         Header = function(h)
           if h.identifier == "" then return nil end
           local text = (h.level == 1 and chapter.number) and ("Chapter " .. chapter.number) or plain(h.content)
+          if h.level == 1 and entry.appendix then text = chapter.title end
           headers[h.identifier] = { text = text, url = link_to(file, h.level == 1 and "" or h.identifier) }
         end,
         Div = function(div)
@@ -230,6 +314,7 @@ local function collect(root, page)
         Div = function(div)
           local prefix = div.identifier:match("^(%a+)%-")
           if not (prefix and KINDS[prefix]) then return nil end
+          if entry.appendix and prefix ~= "exr" then return nil end   -- appendices: only exercises
           local blocks = pandoc.Blocks(div.content)
           local title_inlines = nil
           if blocks[1] and blocks[1].t == "Header" then
@@ -237,9 +322,16 @@ local function collect(root, page)
             blocks:remove(1)
           end
           local statement, uses = split_uses(blocks)
-          counters[prefix] = (counters[prefix] or 0) + 1
+          counters[prefix] = (counters[prefix] or 0) + 1   -- counted even if left off, as Quarto counts
           local num = chapter.number and (chapter.number .. "." .. counters[prefix]) or nil
           local name = KINDS[prefix] .. (num and (" " .. num) or "")
+          if entry.appendix then                           -- "Homework 3, Exercise 2"
+            name = (chapter.title ~= "" and (chapter.title .. ", ") or "") .. KINDS[prefix] .. " " .. counters[prefix]
+          end
+          if div.classes:includes("no-map") then
+            off[div.identifier] = { name = name, url = link_to(file, div.identifier) }
+            return nil
+          end
           local label_inlines = title_inlines
           if div.attributes.label and div.attributes.label ~= "" then
             local parsed = pandoc.read(div.attributes.label, "markdown").blocks[1]
@@ -254,7 +346,7 @@ local function collect(root, page)
             label = label_inlines and plain(label_inlines) or name,
             labelHtml = label_inlines and html({ pandoc.Plain(label_inlines) }) or name,
             statement = statement,                         -- rendered below, once every id is known
-            chapter = #chapters + 1,
+            chapter = chapter,                             -- the table for now; its index below
             url = link_to(file, div.identifier),
             uses = uses,
           }
@@ -266,6 +358,48 @@ local function collect(root, page)
       if found > 0 then chapters[#chapters + 1] = chapter end
     end
   end
+
+  -- Arrows: dependency -> the item that uses it. Quarto warns about
+  -- references that don't exist when it renders their chapter; the map says
+  -- which arrows it had to leave out.
+  local edges, unknown = {}, {}
+  for _, node in ipairs(nodes) do
+    for _, dep in ipairs(node.uses) do
+      if by_id[dep] and dep ~= node.id then
+        edges[#edges + 1] = { source = dep, target = node.id }
+      elseif not by_id[dep] and not off[dep] then
+        unknown[#unknown + 1] = node.id .. " uses " .. dep
+      end
+    end
+    node.uses = nil
+  end
+  if #unknown > 0 then
+    quarto.log.warning("concept map: no definition, theorem, example or exercise with these ids: "
+      .. table.concat(unknown, "; "))
+  end
+
+  -- Exercises only when connected (see the top of this file); then chapters
+  -- left with nothing go too, and the rest are numbered in order.
+  local linked = {}
+  for _, e in ipairs(edges) do linked[e.source] = true; linked[e.target] = true end
+  local kept = {}
+  for _, node in ipairs(nodes) do
+    if node.kind == "exr" and not linked[node.id] then off[node.id] = node; by_id[node.id] = nil
+    else kept[#kept + 1] = node end
+  end
+  nodes = kept
+  local used, index = {}, {}
+  for _, node in ipairs(nodes) do used[node.chapter] = true end
+  local kept_chapters = {}
+  for _, ch in ipairs(chapters) do
+    if used[ch] then kept_chapters[#kept_chapters + 1] = ch; index[ch] = #kept_chapters end
+  end
+  chapters = kept_chapters
+  for _, node in ipairs(nodes) do
+    node.open = node.chapter.appendix and node.chapter.title ~= "" and node.chapter.title or nil
+    node.chapter = index[node.chapter]
+  end
+  for _, ch in ipairs(chapters) do ch.appendix = nil end
 
   -- Statements, with their references resolved (see the top of this file).
   local bib = read_bibliography(root, proj.bibliography)
@@ -280,7 +414,10 @@ local function collect(root, page)
       if i > 1 then out:insert(pandoc.Str(";")); out:insert(pandoc.Space()) end
       if #c.prefix > 0 then out:extend(c.prefix); out:insert(pandoc.Space()) end
       local h, who = headers[c.id], bib[c.id]
-      if h then
+      local item = off[c.id] or by_id[c.id]
+      if item then                                  -- an item (in a list with other things), or an exercise not on the map
+        out:insert(pandoc.Link(pandoc.Inlines({ pandoc.Str(item.name) }), item.url))
+      elseif h then
         out:insert(pandoc.Link(pandoc.Inlines({ pandoc.Str(h.text) }), h.url))
       elseif who then
         local label = pandoc.Inlines({ pandoc.Str(who) })
@@ -294,27 +431,8 @@ local function collect(root, page)
     return out
   end
   for _, node in ipairs(nodes) do
-    node.statementHtml = html(pandoc.Blocks(node.statement):walk({ Cite = resolve }))
+    node.statementHtml = html(pandoc.Blocks(node.statement):walk({ Cite = resolve }), "cm-" .. node.id .. "-")
     node.statement = nil
-  end
-
-  -- Arrows: dependency -> the item that uses it. Quarto warns about
-  -- references that don't exist when it renders their chapter; the map says
-  -- which arrows it had to leave out.
-  local edges, unknown = {}, {}
-  for _, node in ipairs(nodes) do
-    for _, dep in ipairs(node.uses) do
-      if by_id[dep] and dep ~= node.id then
-        edges[#edges + 1] = { source = dep, target = node.id }
-      elseif not by_id[dep] then
-        unknown[#unknown + 1] = node.id .. " uses " .. dep
-      end
-    end
-    node.uses = nil
-  end
-  if #unknown > 0 then
-    quarto.log.warning("concept map: no definition, theorem or example with these ids: "
-      .. table.concat(unknown, "; "))
   end
 
   -- The map assumes no circular dependencies: report any.
@@ -385,7 +503,9 @@ local function list_html(data)
             .. (n.titleHtml ~= "" and (": " .. n.titleHtml) or "") .. "</p>",
           relation("Uses", deps[n.id]),
           relation("Used by", users[n.id]),
-          '<details><summary>Statement</summary><div class="cm-list-statement">' .. n.statementHtml .. "</div></details>",
+          -- its math is typeset when it's opened (concept-map.js), not with the page: a book has thousands of formulas
+          '<details><summary>Statement</summary><div class="cm-list-statement mathjax_ignore tex2jax_ignore">'
+            .. n.statementHtml .. "</div></details>",
           "</li>",
         })
       end
@@ -396,6 +516,23 @@ local function list_html(data)
   return table.concat(out, "\n")
 end
 
+
+-- The viewer's motion options (graph-view.js reads them from the map's root):
+-- data-drag-heat (0 to 1) and data-settle-time (seconds, more than 0).
+local function motion_attrs(opt, name, esc)
+  local out = ""
+  for _, o in ipairs({ { "drag-heat", function(x) return x >= 0 and x <= 1 end, "a number from 0 to 1" },
+                       { "settle-time", function(x) return x > 0 end, "a number of seconds, more than 0" } }) do
+    local v = opt(o[1], "")
+    if v ~= "" then
+      local x = tonumber(v)
+      if x and o[2](x) then out = out .. " data-" .. o[1] .. '="' .. esc(v) .. '"'
+      else quarto.log.warning(name .. ": " .. o[1] .. '="' .. v .. "\" isn't " .. o[3] .. "; ignored") end
+    end
+  end
+  return out
+end
+
 return {
   ["concept-map"] = function(args, kwargs, meta)
     if not quarto.doc.is_format("html") then return pandoc.Null() end
@@ -403,7 +540,9 @@ return {
     local page = pandoc.path.make_relative(quarto.doc.input_file, root)
     local data = collect(root, page)
     local options = {}
-    for _, key in ipairs({ "layout", "outline" }) do
+    for _, key in ipairs({ "layout", "outline", "examples", "exercises", "edge-width",
+                           "definition-size", "theorem-size", "proposition-size", "lemma-size",
+                           "corollary-size", "conjecture-size", "example-size", "exercise-size" }) do
       if kwargs[key] then
         local value = pandoc.utils.stringify(kwargs[key])
         if value ~= "" then options[key] = value end
@@ -413,21 +552,27 @@ return {
     -- the viewer (shared with any other map on the page), then the concept map's own part
     quarto.doc.add_html_dependency({
       name = "graph-view",
-      version = "0.12.0",
+      version = "0.15.6",
       scripts = { "graph-view.js" },
       stylesheets = { "graph-view.css" },
     })
     quarto.doc.add_html_dependency({
       name = "concept-map",
-      version = "0.12.0",
+      version = "0.15.6",
       scripts = { "concept-map.js" },
       stylesheets = { "concept-map.css" },
     })
     local json = pandoc.json.encode(data):gsub("</", "<\\/")
     return pandoc.RawBlock("html", table.concat({
-      '<div class="graph-view concept-map" id="concept-map"></div>',
+      '<div class="graph-view concept-map" id="concept-map"'
+        .. motion_attrs(function(key, default)
+             local v = kwargs[key] and pandoc.utils.stringify(kwargs[key]) or ""
+             return v ~= "" and v or default
+           end, "concept map", esc) .. "></div>",
       list_html(data),
       '<script type="application/json" id="concept-map-data">' .. json .. "</script>",
+      -- the map starts here, without waiting for the rest of the page and its scripts
+      '<script>window.GraphView&&GraphView.start&&GraphView.start("concept-map")</script>',
     }, "\n"))
   end,
 }

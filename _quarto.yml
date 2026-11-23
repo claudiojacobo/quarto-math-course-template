@@ -36,7 +36,8 @@ book:
     left: "Claudio Gómez-Gonzáles"
     right:
       - icon: globe
-      - href: "https://cjgg.me/"
+        href: "https://cjgg.me/"
+        aria-label: "The instructor's website"
 
 bibliography: references.bib
 
@@ -46,6 +47,7 @@ format:
   # exams and grade tables, homework numbering, …). Only course settings here.
   # Update it with: quarto update claudiojacobo/quarto-extensions/mathkit
   mathkit-html:
+    css: styles.css   # the course's own CSS, after mathkit's theme (an example inside)
     toc: true
     toc-depth: 3
     number-sections: true
