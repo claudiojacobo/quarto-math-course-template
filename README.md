@@ -226,6 +226,8 @@ Short of restructuring the book so that assignments exist as standard chapters o
 
 While it is possible to force Quarto to visually strip or overwrite these alphabetical prefixes using complex Lua filters or Javascript, we intentionally avoid doing so here to prevent complications in the long-term maintenance of this project.
 
+The syllabus is the one exception, since a syllabus with a letter would look odd. The line `body-classes: hide-appendix` in its front matter titles it "Syllabus" rather than "Appendix C — Syllabus" and drops its sections' numbers (mathkit rewrites the heading's text, so it is still the page's heading for screen readers). The line works on any appendix page, but the sidebar drops the letter only for pages whose address contains `syllabus`.
+
 ## Contributing and license
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). MIT licensed; see [LICENSE](LICENSE).

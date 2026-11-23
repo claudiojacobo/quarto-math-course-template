@@ -1,12 +1,5 @@
 ---
 body-classes: hide-appendix
-include-in-header:
-  - text: |
-      <style>
-      body.hide-appendix {
-        --clean-title: "Syllabus";
-      }
-      </style>
 ---
 
 # Syllabus {.centered-title}
