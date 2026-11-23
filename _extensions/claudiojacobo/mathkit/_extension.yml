@@ -1,6 +1,6 @@
 title: mathkit
 author: Claudio Gómez-Gonzáles
-version: 0.15.8
+version: 0.16.1
 quarto-required: ">=1.6.0"
 contributes:
   shortcodes:

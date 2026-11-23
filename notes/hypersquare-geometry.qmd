@@ -19,11 +19,11 @@ We write $\Hsq{n}$ for an $n$-dimensional hypersquare. Instead of a metric tenso
 Assigning the identity to every oriented edge and to every 2-face gives a hypersquare: every composition around a face is the identity.
 :::
 
-:::: {.block-tip}
+:::: {.block-aside}
 ::: {.block-header}
 A note on notation
 :::
-The macro `\Hsq` is defined in this course's own `macros.tex`, at the root of the project; macros like `\Rb` come with the mathkit extension. Blocks like this one (`block-tip`, `block-info`, `block-warning`, …) look the same on the web and in the PDF.
+The macro `\Hsq` is defined in this course's own `macros.tex`, at the root of the project; macros like `\Rb` come with the mathkit extension. Blocks like this one (`block-aside`, `block-idea`, `block-caution`, …) look the same on the web and in the PDF.
 ::::
 
 ::: {#rem-no-differentiability}
@@ -41,7 +41,7 @@ A hypersquare $\Hsq{n}$ satisfies exactly $\binom{n}{2} 2^{n-2}$ coherence condi
 Apply @prp-cube-faces with $k = 2$. (On the website this proof ends with a smile instead of a square: it is written using `::: {.proof .smile}`.)
 :::
 
-::: {.block-warning}
+::: {.block-caution}
 ::: {.block-header}
 Coherence is not commutativity
 :::

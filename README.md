@@ -120,10 +120,10 @@ The `[GRADETABLE]` line in `exams/_exam-header.qmd` becomes a table of questions
 
 appears only in the instructor build (see `homework/hw-0.qmd`). Content inside `when-format="html"` appears only on the website, such as the solutions in `exams/practice-1.qmd`, which keep the student PDF clean. They are `::: {.solution collapse="true"}`: closed until the reader opens them, with a click or from the keyboard (Quarto's collapsible callouts can't be reached by keyboard).
 
-**Blocks.** Colored boxes for remarks, warnings, tips and so on:
+**Blocks.** Colored boxes, named for what they hold:
 
 ```markdown
-::: {.block-info}
+::: {.block-idea}
 ::: {.block-header}
 A title, which may contain $math$
 :::
@@ -131,7 +131,7 @@ The content.
 :::
 ```
 
-The types are `info`, `code`, `success`, `attention`, `warning`, `danger`, `note`, `tip`, `current`, `scholar`, `personal`, and `school`.
+The types are `idea` (a key idea, the intuition), `tip` (advice), `method` (a procedure, step by step), `caution` (a pitfall), `aside` (history, a connection, a look ahead), `code` and `reading`; for a syllabus or a homepage, `school`, `personal`, `research` and `current`; and, when only the color matters, `block-blue`, `block-pink`, … and `block-plain`. A definition or theorem belongs in a theorem environment instead (`#def-…`, `#thm-…`): numbered, cross-referenced, and on the concept map. The full list is in the mathkit README.
 
 **Math macros.** About a hundred macros come with mathkit (`\Rb` for ℝ, `\Abs{x}`, `\Norm{v}`, …; listed in its `macros.tex`). Add your own to `macros.tex` in this folder:
 

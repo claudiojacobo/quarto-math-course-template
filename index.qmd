@@ -1,21 +1,46 @@
 # Preface {.unnumbered}
 
-Welcome to *Math 401: Non-Riemannian Hypersquares*! These notes follow the course day by day. The homework, practice exams and syllabus are in the appendices, and every theorem, exercise and exam question is linked: @thm-pythagoras is a click away from anywhere in the course.
-
-The website and the PDF (the download button in the sidebar) are made from the same files, so they always agree.
-
-::: {.block-info}
+:::: {.block-aside}
 ::: {.block-header}
 About this template
 :::
 This is a sample course, made up to show what the template can do. Look for:
 
-+ theorems, examples and proofs in the notes, with a table in @sec-polytopes and colored blocks in @sec-hypersquares;
-+ a math macro defined by the course itself, $\Hsq{n}$, next to ones that come with the template, like $\Rb^n$;
-+ homework with solutions that only the instructor build shows (@exr-hypotenuse-calculation);
-+ a concept map of the notes (on the website), with a homework exercise on it beside the results it uses;
-+ a practice exam whose solutions open with a click online but stay out of the PDF, and a midterm and quiz with automatic grade tables (instructor build only);
-+ a syllabus filled in from `_variables.yml`.
++ Theorems, examples and proofs in the notes, with a table in @sec-polytopes and colored blocks in @sec-hypersquares;
++ A math macro defined by the course itself, $\Hsq{n}$, next to ones that come with the template, like $\Rb^n$;
++ Homework with solutions that only the instructor build shows (@exr-hypotenuse-calculation);
++ A concept map of the notes (on the website), with a homework exercise on it beside the results it uses;
++ A practice exam whose solutions open with a click online but stay out of the PDF, and a midterm and quiz with automatic grade tables (instructor build only);
++ A syllabus filled in from `_variables.yml`.
+::::
 
-Delete this block when you make the course your own.
+## Welcome to *Math 401: Non-Riemannian Hypersquares*!
+
+The notes are meant to follow the course, day by day. Because the whole course is one book, theorems, exercises and exam questions can be cross-referenced throughout the entire document. Something like @thm-pythagoras is a click away from anywhere in the course!
+
+::: {.block-tip}
+::: {.block-header}
+One source of truth
+:::
+The website and the PDF (see that download button in the sidebar, next to the light/dark toggle) *are made from the same files*, so they always agree!
+:::
+
+## Quarto Markdown?
+
+This document is written in Quarto Markdown, which is an enhanced version of the more traditional Markdown. Fortunately, the syntax is almost universally simpler than LaTeX, and if you know LaTeX then you already know the hardest part!
+
++ Math is typed exactly as you would type it there, between dollar signs inline (`$e^{i\pi} + 1 = 0$` gives $e^{i\pi} + 1 = 0$) and double dollar signs for a display.[^bad-habits]
+  + Your own macros go in `macros.tex`. 
++ Everything else is strictly easier than LaTeX.
+  + A blank line starts a new paragraph.
+  + `*emphasis*` and `**bold**` take the place of `\emph` and `\textbf`.
+  + A line starting with `#` is a section heading (you can use `##` and `###` for subsections and subsubsections, respectively).
+  + Theorems, cross-references and citations each have a short syntax of their own, which you will see used throughout these notes. 
+
+[This is all thoroughly documented in the Quarto project!](https://quarto.org/docs/authoring/markdown-basics.html) 
+
+[^bad-habits]: This is my personal least favorite habit that Quarto enforces---you should always prefer `\(...\)` for inline and `\[...\]` for display math when writing in LaTeX!
+
+::: {.block-tip}
+You should replace the content of this page (and many others) as you make this course your own.
 :::
