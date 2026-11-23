@@ -29,6 +29,7 @@ You need:
 + A TeX distribution with LuaLaTeX: [TeX Live](https://tug.org/texlive/) 2025 or newer (on macOS, MacTeX), which includes every package the PDF uses. Quarto's own TinyTeX also works and installs missing packages on the first build.
 + Python 3 (`build.sh` makes its own virtual environment and installs two small packages into it).
 + A terminal with Bash (macOS, Linux, or WSL on Windows).
++ Only if your PDF will have diagrams (mermaid): Google Chrome or Microsoft Edge, which Quarto uses to draw them. With neither installed, run `quarto install chrome-headless-shell` once. The sample course has no diagrams.
 
 On a Mac with [Homebrew](https://brew.sh):
 
@@ -40,14 +41,14 @@ brew install python
 
 ### 3. Build it
 
-Then, from the repository folder:
+Open the repository's folder in an editor that opens whole folders and has a terminal built in, such as [Positron](https://positron.posit.co) or [VS Code](https://code.visualstudio.com) with its [Quarto extension](https://marketplace.visualstudio.com/items?itemName=quarto.quarto) (*File → Open Folder…*, then *Terminal → New Terminal*). Then, in that terminal:
 
 ```bash
 ./build.sh --preview     # the website, live: edits show up as you save
 ./build.sh               # the instructor PDF, split into one PDF per document
 ```
 
-The first PDF build takes a while (LaTeX caches fonts on first use). The course PDF lands in `_instructor/`, and the split PDFs in `Exports/`, which opens when the build finishes. If both work, your setup is complete.
+The first PDF build takes a while (LaTeX caches fonts on first use). The course PDF lands in `_instructor/`, and the split PDFs in `Exports/`, which opens when the build finishes. If both work, your setup is complete. The sample course's front page (`index.qmd`) walks through the day-to-day routine.
 
 ## Make it yours
 
@@ -58,14 +59,14 @@ Change these, in roughly this order:
 | `_variables.yml` | Course name and number, term, instructor, office hours, links, textbook. The syllabus and exam headers read these. Also `exports-directory`, where split PDFs go. |
 | `_quarto.yml` | `book:` title, subtitle, course url, author, page footer, and the list of chapters (notes) and appendices (homework, practice exams, syllabus) that **students** see. |
 | `_quarto-instructor.yml` | Documents only the **instructor** build includes (exams, handouts). |
-| `index.qmd` | The website's front page. |
 | `syllabus/` | Your policies (`main.qmd`), schedule (`_course-schedule.qmd`) and grading (`_grades-table.qmd`). |
-| `macros.tex` | Your own math macros (delete the sample `\Hsq`). |
-| `references.bib` | Your references (cite with `@key`). |
+| `index.qmd` | The website's front page. |
+| `macros.tex` | Your own math macros (you can delete the sample `\Hsq`). |
+| `references.bib` | Your references (cite them with `@key`). |
 | `favicon.ico`, `robots.txt` | Your icon; instructions for which crawlers may read the site (by default, it turns away AI crawlers). |
-| `styles.css` | Your own CSS on top of mathkit's theme (it holds one example: a darker link color, for contrast). |
+| `styles.css` | Your own CSS on top of mathkit's theme (it holds one example: a darker link color, for better contrast). |
 
-When you are ready, replace the sample content in `notes/`, `homework/`, `exams/` and `handouts/` with your own material. Keep the files whose names start with `_` (`_homework-header.qmd`, `_exam-header.qmd`, …): they are shared headers that other pages include.
+Gradually replace the sample content in `notes/`, `homework/`, `exams/` and `handouts/` with your own material, making sure to update `_quarto.yml` and `_quarto-instructor.yml` along the way. Keep the files whose names start with `_` (`_homework-header.qmd`, `_exam-header.qmd`, …): they are shared headers that other pages include.
 
 ## Writing course materials
 
@@ -91,7 +92,7 @@ The line doesn't appear on the page or in the PDF, and the map page itself is we
 
 **The map is optional**, and so are the `.uses` lines: without them the map still shows every item, just with no arrows between them. To leave the map out entirely, delete `concepts.qmd` and its line under `chapters:` in `_quarto.yml`. Any `.uses` lines you've written can stay; they never appear on the page or in the PDF.
 
-**Homework.** Each assignment is a file in `homework/` starting with `# Homework 3 {.centered-title}`, listed under `appendices:`. Its exercises (`::: {#exr-name} … :::`) are numbered 3.1, 3.2, … in the PDF; see [the section on numbering](#why-homework-is-lettered-on-the-web-and-numbered-in-the-pdf) below.
+**Homework.** Each assignment is a file in `homework/` starting with `# Homework 3 {.centered-title}`, listed under `appendices:`. Its exercises (`::: {#exr-name} … :::`) are numbered 3.1, 3.2, … in the PDF. The number comes from the title, so `# Homework 1` for the first assignment starts at 1, and `# Homework A` gives letters, as the website has; see [the section on numbering](#why-homework-is-lettered-on-the-web-and-numbered-in-the-pdf) below.
 
 **Exams and quizzes.** Wrap the exam in `::::: {.exam}`, and give each question (and each part) its points; see `exams/midterm-1.qmd`:
 
@@ -141,7 +142,7 @@ The types are `idea` (a key idea, the intuition), `tip` (advice), `method` (a pr
 
 Use `\renewcommand` to change one of mathkit's.
 
-**More:** diagrams (mermaid, with colored node classes), code cells, and 3D plots with Sage are covered in the [mathkit README](https://github.com/claudiojacobo/quarto-extensions/tree/main/mathkit/_extensions/mathkit). Diagrams in the PDF need Google Chrome installed; Sage needs Sage.
+**More:** diagrams (mermaid, with colored node classes), code cells, and 3D plots with Sage are covered in the [mathkit README](https://github.com/claudiojacobo/quarto-extensions/tree/main/mathkit/_extensions/mathkit). Diagrams in the PDF need Chrome or Edge (see [Install the tools](#2-install-the-tools)); Sage needs Sage.
 
 ## Building and publishing
 
@@ -220,8 +221,8 @@ To bridge this gap, this template includes an `auto-numbering.lua` script. When 
 
 Short of restructuring the book so that assignments exist as standard chapters or subsections, you have three main options for utilizing this template:
 
-1. **Use numerical labeling in PDFs:** Use numerical headers, trusting that students can mentally map 0 ↦ A, 1 ↦ B, and so on, between the PDF and HTML versions.
-2. **Use alphabetical labeling globally:** Title your headers alphabetically (e.g., `# Homework A`) so the PDF and HTML outputs match.
+1. **Use numerical labeling in PDFs:** Use numerical headers, trusting that students can mentally map 0 ↦ A, 1 ↦ B, and so on, between the PDF and HTML versions. Start wherever you like: title the first assignment `# Homework 1 {.centered-title}` and the map is 1 ↦ A.
+2. **Use alphabetical labeling globally:** Title your headers alphabetically (e.g., `# Homework A {.centered-title}`) so the PDF and HTML outputs match: Exercise A.1 in both. (The website's title then reads "Appendix A — Homework A".)
 3. **Disable numbering completely:** Use `# Homework 0 {.unnumbered .centered-title}` to eliminate numbering. **This will prevent you from cross-referencing homework problems** throughout the rest of your book.
 
 While it is possible to force Quarto to visually strip or overwrite these alphabetical prefixes using complex Lua filters or Javascript, we intentionally avoid doing so here to prevent complications in the long-term maintenance of this project.

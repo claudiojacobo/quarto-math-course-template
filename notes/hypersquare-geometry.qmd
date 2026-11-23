@@ -38,7 +38,14 @@ A hypersquare $\Hsq{n}$ satisfies exactly $\binom{n}{2} 2^{n-2}$ coherence condi
 :::
 
 ::: {.proof .smile}
-Apply @prp-cube-faces with $k = 2$. (On the website this proof ends with a smile instead of a square: it is written using `::: {.proof .smile}`.)
+Apply @prp-cube-faces with $k = 2$.
+:::
+
+::: {.block-tip}
+::: {.block-header}
+Fun with tombstones
+:::
+Note that, on the website, the above proof ends with a smile instead of the usual square: it is written using `::: {.proof .smile}`. Some other options are `cool`, `heart`, `idk`, `thumbs`, `robot`, `moon`, `exercise`, `upside`, `hard`, `cloud`, `surprise`, `tear`, and `rocket`.
 :::
 
 ::: {.block-caution}

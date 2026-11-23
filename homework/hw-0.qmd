@@ -1,5 +1,5 @@
 # Homework 0 {.centered-title}
-<!-- We expect Homework to be placed in the Appendix. To parse properly via auto-numbering.lua, assignments MUST be at heading level 1 (#), use the .centered-title class, and have a title of the form "Homework n" -->
+<!-- We expect Homework to be placed in the Appendix. To parse properly via auto-numbering.lua, assignments MUST be at heading level 1 (#), use the .centered-title class, and have a title of the form "Homework n", where n is a number or a letter (the PDF numbers the exercises n.1, n.2, ...) -->
 
 {{< include _homework-header.qmd >}}
 
