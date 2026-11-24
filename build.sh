@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -e
 
+# Run from the course's folder, wherever this is called from
+cd "$(dirname "$0")"
+
 # default build is instructor-facing ("closed") render to pdf
 STUDENT=0
 PREVIEW=0
@@ -27,8 +30,8 @@ while [[ "$#" -gt 0 ]]; do
             echo "Usage: ./build.sh [options]"
             echo "Options:"
             echo "  -p, --preview      Preview (with live edits) instead of PDF build"
-            echo "  -s, --student      Build/preview student-facing ("open") version"
-            echo "  -a, --accessible   Run accessibility checker (forces student preview mode)"
+            echo "  -s, --student      Build/preview the student version (no solutions or exams)"
+            echo "  -a, --accessible   Student preview with an accessibility report on each page"
             echo "  -t, --tagged       Accessible (tagged, PDF/UA-2) PDF; slow, see _quarto-tagged.yml"
             echo "  -f, --full         Render both HTML and PDF formats (non-preview)"
             echo "  -h, --help         Show this help message"
@@ -42,6 +45,11 @@ while [[ "$#" -gt 0 ]]; do
     esac
     shift
 done
+
+if [[ $ACCESSIBLE -eq 1 && ( $FULL -eq 1 || $TAGGED -eq 1 || $PREVIEW -eq 0 ) ]]; then
+    echo "❌ --accessible is a preview of the website: build PDFs with another command."
+    exit 1
+fi
 
 echo "🚀 Starting build..."
 # A virtual environment for chopper.py's two packages. (Re)create it when it is
@@ -92,12 +100,14 @@ echo "⚙️ Executing: '${Q_CMD[*]}'"
 if [[ $PREVIEW -eq 0 ]]; then
     if [[ $STUDENT -eq 1 ]]; then
         CHOP_DIR="_site"
+        BUILD="student"
     else
         CHOP_DIR="_instructor"
+        BUILD="instructor"
     fi
-    
-    echo "🪓 Chopping PDF in $CHOP_DIR..."
-    python3 .scripts/chopper.py "$CHOP_DIR"
+
+    echo "🪓 Splitting the PDF in $CHOP_DIR into one PDF per document..."
+    python3 .scripts/chopper.py "$CHOP_DIR" --build "$BUILD"
 fi
 
 echo "✅ Build complete."

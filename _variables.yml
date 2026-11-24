@@ -6,10 +6,18 @@ course:
   description: "This course offers a rigorous exploration of the geometric anomalies that arise when the fundamental axioms of Riemannian curvature are suspended in favor of hyper-dimensional, square-based topologies. Students will delve into the counter-intuitive properties of hypersquares where parallel transport yields periodic phase shifts, and geodesics paradoxically intersect themselves without forming singularities, challenging our classical intuition of smooth manifolds. Through the interplay of classical algebraic topology and 'square-logic' calculus, the course examines how these non-Riemannian structures model everything from data compression to the theoretical underpinnings of a four-dimensional chessboard."
 
 instructor:
-  name: "Claudio Gómez-Gonzáles"
-  email: "cgonzales@carleton.edu"
-  office: "CMC 321"
+  name: "Your Name"
+  email: "you@example.edu"
+  office: "Math Building 123"
 
+# The exam pledge names its handbook, and the syllabus links its class times and exam schedule. The sample's are Carleton's.
+institution:
+  name: "Carleton College"
+  handbook-url: "https://apps.carleton.edu/handbook/"
+  class-times-url: "https://www.carleton.edu/registrar/calendars/daily-class-timetable/"
+  exams-url: "https://www.carleton.edu/registrar/academic-term/exams/"
+
+# These are also Carleton specifics, but can easily be changed to other formats
 logistics:
   class-time: "4a"
   class-location: "CMC 319"

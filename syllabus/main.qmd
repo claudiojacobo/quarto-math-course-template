@@ -4,6 +4,8 @@ body-classes: hide-appendix
 
 # Syllabus {.centered-title}
 
+<!-- The policies in this syllabus are one college's (Carleton's, with its offices and links), kept as a sample: replace them with your own. Your details come from _variables.yml. -->
+
 {{< include _syllabus-header.qmd >}}
 
 ### Websites

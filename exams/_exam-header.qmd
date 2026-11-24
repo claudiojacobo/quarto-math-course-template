@@ -68,7 +68,7 @@ Good luck!
 <br>
 :::
 
-*I agree to these conditions and furthermore I understand that failing to follow these instructions (e.g., by using or accessing disallowed resources, sharing exam materials, etc.) is a violation of academic integrity as defined within the Carleton College student handbook:* `https://apps.carleton.edu/handbook/`.
+*I agree to these conditions and furthermore I understand that failing to follow these instructions (e.g., by using or accessing disallowed resources, sharing exam materials, etc.) is a violation of academic integrity as defined within the {{< var institution.name >}} student handbook:* [{{< var institution.handbook-url >}}]({{< var institution.handbook-url >}}).
 
 ::: {.content-visible when-format="pdf"}
 ```{=latex}

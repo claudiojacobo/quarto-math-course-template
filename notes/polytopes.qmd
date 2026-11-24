@@ -47,7 +47,9 @@ The unit $n$-cube is $[0,1]^n \subseteq \Rb^n$. Its vertices are the $2^n$ point
 
 : Faces of the unit $n$-cube {#tbl-cube-faces}
 
-The pattern in @tbl-cube-faces is no accident.
+The pattern in @tbl-cube-faces is no accident. @fig-cubes draws the 3-cube beside the first cube that doesn't fit in space: the 4-cube, as two copies of the 3-cube with each vertex joined to its copy, which is where its 16 vertices and $2 \cdot 12 + 8 = 32$ edges come from.
+
+![The unit 3-cube and the unit 4-cube (the tesseract), drawn in projection.](figures/cubes.png){#fig-cubes fig-alt="Two line drawings. Left: a cube, with its 8 vertices and 12 edges. Right: a 4-cube, drawn as two overlapping copies of a cube with each vertex joined to its copy: 16 vertices and 32 edges."}
 
 ::: {#prp-cube-faces}
 [@exm-unit-cube @def-face]{.uses}

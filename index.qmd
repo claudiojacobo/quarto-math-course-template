@@ -1,26 +1,30 @@
 # Preface {.unnumbered}
 
-::: {.block-aside}
-#### About this template {.block-header}
+:::: {.block-aside}
+::: {.block-header}
+About this template
+:::
 This is a sample course, made up to show what the template can do. Look for:
 
-+ Theorems, examples and proofs in the notes, with a table in @sec-polytopes and colored blocks in @sec-hypersquares;
++ Theorems, examples and proofs in the notes, with a table and a figure in @sec-polytopes and colored blocks in @sec-hypersquares;
 + A math macro defined locally, $\Hsq{n}$, next to ones that come with the template, like $\Rb^n$;
 + Homework with solutions that only the instructor build shows (@exr-hypotenuse-calculation);
 + A concept map of the notes (on the website), with a homework exercise on it beside the results it uses;
 + A practice exam whose solutions open with a click online but stay out of the PDF, and a midterm and quiz with automatic grade tables (instructor build only);
 + A syllabus filled in from `_variables.yml`.
-:::
+::::
 
 ## Welcome to *Math 401: Non-Riemannian Hypersquares*!
 
 The notes are meant to follow the course, day by day. Because the whole course is one book, theorems, exercises and exam questions can be cross-referenced throughout the entire document. Something like @thm-pythagoras is a click away from anywhere in the course!
 
-::: {.block-tip}
-#### One source of truth {.block-header}
+:::: {.block-tip}
+::: {.block-header}
+One source of truth
+:::
 The website and the PDF (see that download button in the sidebar, next to the light/dark toggle) *are made from the same files*, so they always agree!
 **You should replace the content of this page** (and many others) **as you make this course your own.**
-:::
+::::
 
 ## Quarto Markdown?
 
@@ -44,13 +48,15 @@ How to install the tools and build the course is in `README.md`, in the course's
 
 1. **Open the project (a whole folder, not a file).** A course is a folder of many files, so edit it in a program that opens a whole folder at once, with every file listed in a sidebar and a terminal built in. [Positron](https://positron.posit.co) comes ready for Quarto; [VS Code](https://code.visualstudio.com) needs its [Quarto extension](https://marketplace.visualstudio.com/items?itemName=quarto.quarto). In either, choose *File → Open Folder…* and pick the course's folder.
 2. **Preview as you write.** Open the editor's terminal (*Terminal → New Terminal*; it starts in the course's folder) and run `./build.sh --preview`. The course opens in your browser, solutions included; `./build.sh --preview --student` shows what students see. Leave it running: each time you save a page, the preview rebuilds it and the browser reloads. Stop the preview by typing {{<kbd "Ctrl+C">}} into the terminal.
-3. **Build the PDF when you need it.** `./build.sh` makes the whole course as one PDF, in `_instructor/`, and one PDF per homework, exam, handout and syllabus, in `Exports/`.
+3. **Build the PDF when you need it.** Stop the preview first ({{<kbd "Ctrl+C">}}), then run `./build.sh`: it makes the whole course as one PDF, in `_instructor/`, and one PDF per homework, exam, handout and syllabus, in `Exports/instructor/` (`./build.sh --student` makes the students' versions, in `Exports/student/`).
 
 A preview rebuilds only the page you saved. After a change that every page reads (`_quarto.yml`, `macros.tex`), or when a link to another page or the concept map looks out of date, stop the preview, run `./build.sh --full` (which rebuilds everything), and start the preview again. When the terminal shows an error, the README's "Troubleshooting" section covers the common ones.
 
-::: {.block-caution}
-#### Letters or numbers? {.block-header}
+:::: {.block-caution}
+::: {.block-header}
+Letters or numbers?
+:::
 One thing may surprise you! On the website, the homework is *lettered*---pages are titled "Appendix A — Homework 0" and their exercises are numbered as "Exercise A.1"---while the PDF says Homework 0 and Exercise 0.1. 
 
 Quarto letters appendices, and the template puts the homework there. The PDF takes its numbers from each assignment's first line, `# Homework 0 {.centered-title}`, so they are yours to change: `# Homework 1` for the first assignment starts at 1, and `# Homework A`, `# Homework B`, … use letters in the PDF too. There are many alternative solutions to this---for example, placing homework at the end of each lecture in the `notes/`, though this will not create standalone PDFs like the current setup does. **The README's section ["Why homework is lettered on the web and numbered in the PDF"](https://github.com/claudiojacobo/quarto-math-course-template#why-homework-is-lettered-on-the-web-and-numbered-in-the-pdf) says more.**
-:::
+::::

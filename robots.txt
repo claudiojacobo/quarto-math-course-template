@@ -1,17 +1,40 @@
+# Which crawlers may read this site. The rules below ask AI companies'
+# crawlers to stay out; search engines (Google, Bing, …) are not named, so
+# they may read it as usual. robots.txt is a request, not a lock: it works
+# only for crawlers that honor it, and some fetchers acting on a user's own
+# request say they may not. Delete any group you want to allow.
+# Names as each company documents them (checked November 2026).
+
+# Training AI models on the site
 User-agent: GPTBot
-Disallow: /
-
-User-agent: ChatGPT-User
-Disallow: /
-
+User-agent: ClaudeBot
 User-agent: Google-Extended
-Disallow: /
-
-User-agent: Anthropic-ai
-Disallow: /
-
-User-agent: Claude-Web
-Disallow: /
-
+User-agent: Applebot-Extended
 User-agent: CCBot
+User-agent: meta-externalagent
+User-agent: Amazonbot
 Disallow: /
+
+# AI search engines' indexes
+User-agent: OAI-SearchBot
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: meta-webindexer
+User-agent: Amzn-SearchBot
+Disallow: /
+
+# An AI assistant fetching a page because a user asked it to
+User-agent: ChatGPT-User
+User-agent: Claude-User
+User-agent: Perplexity-User
+User-agent: meta-externalfetcher
+User-agent: Amzn-User
+Disallow: /
+
+# Everyone else may read the site. The line after this one is a proposed
+# standard for saying "don't train AI on this" to every crawler at once
+# (the IETF's AI-preferences drafts; not final, and no crawler is documented
+# to read it yet). Crawlers that don't know it skip it.
+User-agent: *
+Content-Usage: train-ai=n
+Allow: /

@@ -43,7 +43,7 @@
     \cellcolor{lightgray}\textbf{Instructor} &
     \instructorname &
     \cellcolor{lightgray}\textbf{Class Time} &
-    \href{https://www.carleton.edu/registrar/calendars/daily-class-timetable/}{\classtime} \\
+    \classtime \\
     \midrule
     \cellcolor{lightgray}\textbf{Email} &
     \href{mailto:\instructoremail }{\texttt{\instructoremail}} &
@@ -64,7 +64,7 @@
 
 + **Instructor Office:** {{< var instructor.office >}}
 + **Class Location:** {{< var logistics.class-location >}}
-+ **Class Time:** [{{< var logistics.class-time >}}](https://www.carleton.edu/registrar/calendars/daily-class-timetable/)
++ **Class Time:** [{{< var logistics.class-time >}}]({{< var institution.class-times-url >}})
 + **Drop-In Location:** {{< var logistics.dropin-location >}}
 + **Drop-In Time:** {{< var logistics.dropin-time >}}
 :::

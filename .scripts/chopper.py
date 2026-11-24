@@ -1,167 +1,209 @@
-"""chopper.py — split the course's PDF into one PDF per document.
+"""chopper.py: split the course's PDF into one PDF per document.
 
-Quarto builds the whole course as one PDF (in _instructor/ or _site/). This
-script reads that PDF's bookmarks and saves each document after the lecture
-notes (each homework, exam, handout, the syllabus, …) as its own PDF in the
-folder named by `exports-directory` in _variables.yml (default: Exports/),
-then opens that folder. build.sh runs it after every PDF build:
+Quarto builds the whole course as one PDF. Every document in it (a homework,
+an exam, a handout, the syllabus) starts with a title marked
+`{.centered-title}`, and mathkit (0.17.1 or later) leaves a mark on that
+title's page, a named destination `mathkit-doc.1`, `mathkit-doc.2`, … This
+script cuts the PDF at those marks. The notes have none, so they are not
+split off (they are published as a whole). build.sh runs it after every PDF
+build:
 
-    python3 .scripts/chopper.py _instructor     # or _site for the student build
+    python3 .scripts/chopper.py _instructor     # the instructor build
+    python3 .scripts/chopper.py _site           # the student build
 
-The notes themselves are skipped (they are published as a whole), as are
-Quarto's structural pages listed in ARTIFACTS.
+A document runs from its mark to the page before the next mark, or before
+the next chapter or part, or to the end of the PDF. Its file is named after
+its bookmark in the course PDF (its title: "Homework 3.pdf"), and saved in a
+folder for its build: `instructor/` or `student/`, inside the folder named by
+`exports-directory` in _variables.yml (default: Exports/). So a student copy
+never replaces a solution key, nor the other way around. Nothing is deleted:
+PDFs left in the folder from an earlier build are listed at the end.
+
+A split PDF keeps links to web pages and links within the document; links to
+the rest of the course are dropped (their targets are not in the file). It is
+not tagged, even when the course PDF is: the accessible copy of any document
+is the course PDF itself.
+
+Options:
+    --build instructor|student   the folder's name (default: from the build
+                                 folder, _site → student, otherwise instructor)
+    --no-open                    don't open the folder at the end
 """
-import re
+import logging
 import os
-import sys
-import yaml
+import re
 import subprocess
+import sys
 from pathlib import Path
+
+import yaml
 from pypdf import PdfReader, PdfWriter
 
-INPUT_DIRECTORY = sys.argv[1] if len(sys.argv) > 1 else "_instructor"
+MARK = re.compile(r"^mathkit-doc\.(\d+)$")
+# Characters a file name can't hold on macOS, Windows or Linux
+UNSAFE = re.compile(r'[/\\:*?"<>|\x00-\x1f\x7f]')
 
-with open("_variables.yml", "r") as file:
-    config = yaml.safe_load(file)
 
-OUTPUT_DIRECTORY = os.path.expanduser(config.get("exports-directory", "./Exports"))
+def fail(message):
+    print(f"❌ {message}")
+    sys.exit(1)
 
-# Quarto structural artifacts to never export as PDFs
-ARTIFACTS = ["Appendices", "References"]
 
-def open_directory(output_dir):
-    """
-    Open directory with default file manager.
-    """
-    dir_path = Path(output_dir).expanduser()
-    try:
-        if sys.platform == 'darwin':
-            subprocess.run(['open', str(dir_path)])
-        elif sys.platform == 'win32':
-            os.startfile(str(dir_path))
+def parse_arguments(argv):
+    build_dir, build, open_folder = None, None, True
+    args = iter(argv)
+    for a in args:
+        if a == "--build":
+            build = next(args, None)
+            if build not in ("instructor", "student"):
+                fail("--build takes instructor or student.")
+        elif a == "--no-open":
+            open_folder = False
+        elif a.startswith("-"):
+            fail(f"Unknown option {a}. See the top of .scripts/chopper.py.")
+        elif build_dir is None:
+            build_dir = Path(a)
         else:
-            subprocess.run(['xdg-open', str(dir_path)])
-        print(f"📂 Opened directory: {dir_path}")
+            fail(f"One build folder at a time (got {build_dir} and {a}).")
+    if build_dir is None:
+        build_dir = Path("_instructor")
+    if build is None:
+        build = "student" if build_dir.name == "_site" else "instructor"
+    return build_dir, build, open_folder
+
+
+def exports_directory():
+    try:
+        with open("_variables.yml", "r", encoding="utf-8") as f:
+            config = yaml.safe_load(f) or {}
+    except FileNotFoundError:
+        fail("No _variables.yml here: run this from the course's folder (build.sh does).")
+    return Path(os.path.expanduser(config.get("exports-directory") or "./Exports"))
+
+
+def document_marks(reader):
+    """The first page (index) of every document, in order."""
+    starts = set()
+    for name, dest in reader.named_destinations.items():
+        if MARK.match(str(name)):
+            page = reader.get_destination_page_number(dest)
+            if page is not None and page >= 0:
+                starts.add(page)
+    return sorted(starts)
+
+
+def course_pdf(build_dir):
+    """The course PDF: the newest PDF in the build folder that has document marks."""
+    pdfs = sorted(build_dir.glob("*.pdf"), key=lambda p: p.stat().st_mtime, reverse=True)
+    if not pdfs:
+        fail(f"No PDF in {build_dir}/. Build it first (./build.sh).")
+    for pdf in pdfs:
+        reader = PdfReader(pdf)
+        marks = document_marks(reader)
+        if marks:
+            if len(pdfs) > 1:
+                print(f"⚠️  {len(pdfs)} PDFs in {build_dir}/; splitting {pdf.name}, the newest with document marks.")
+            return pdf, reader, marks
+    fail(f"{'This PDF has' if len(pdfs) == 1 else 'No PDF here has'} no document marks. They come with mathkit 0.17.1 or later:\n"
+         "   quarto update claudiojacobo/quarto-extensions/mathkit\n"
+         "then build again. (A document is a page whose title has {.centered-title}.)")
+
+
+def bookmarks(reader):
+    """Every bookmark in the PDF, as (title, page index, depth), depth 1 the top."""
+    out = []
+
+    def walk(items, depth):
+        for item in items:
+            if isinstance(item, list):
+                walk(item, depth + 1)
+            else:
+                try:
+                    page = reader.get_destination_page_number(item)
+                except Exception:
+                    continue
+                if page is not None and page >= 0:
+                    out.append((str(item.title).strip(), page, depth))
+
+    walk(reader.outline, 1)
+    return out
+
+
+def documents(reader, marks):
+    """The documents, as (title, first page index, end page index), in order."""
+    marks_after = marks[1:] + [len(reader.pages)]
+    marks_list = bookmarks(reader)
+    docs = []
+    for n, (first, next_mark) in enumerate(zip(marks, marks_after), start=1):
+        here = [b for b in marks_list if b[1] == first]
+        if here:
+            title, _, depth = min(here, key=lambda b: b[2])
+            # Ends before the next bookmark at this depth or above (a chapter, a part)
+            later = [b[1] for b in marks_list if b[1] > first and b[2] <= depth]
+            end = min([next_mark] + later)
+        else:
+            title, end = f"Document {n}", next_mark
+        docs.append((title, first, end))
+    return docs
+
+
+def file_name(title, n):
+    name = UNSAFE.sub("", title)
+    name = re.sub(r"\s+", " ", name).strip(" .")
+    return name or f"Document {n}"
+
+
+def open_directory(folder):
+    try:
+        if sys.platform == "darwin":
+            subprocess.run(["open", str(folder)])
+        elif sys.platform == "win32":
+            os.startfile(str(folder))
+        else:
+            subprocess.run(["xdg-open", str(folder)])
     except Exception as e:
-        print(f"⚠️ Could not open directory: {e}")
+        print(f"⚠️  Could not open {folder}: {e}")
 
-def extract_bookmarks(outline, reader, level=1, max_level=2):
-    """
-    Recursively flattens the PDF outline into a list of dictionaries.
-    Ignores bookmarks deeper than max_level to prevent subsections (like '## Solutions')
-    from turning standard documents into 'parents'.
-    """
-    bookmarks = []
-    
-    for i, item in enumerate(outline):
-        # Skip the list objects themselves; we handle them explicitly inside the parent block
-        if isinstance(item, list):
-            continue
-            
-        title = item.title
-        page_num = reader.get_page_number(item.page)
-        
-        # Check if the next item holds this item's children
-        has_children = False
-        if i + 1 < len(outline) and isinstance(outline[i+1], list) and len(outline[i+1]) > 0:
-            has_children = True
-            
-        # We only flag as a parent if the item has children and we care about those children
-        is_parent = has_children and (level < max_level)
-        
-        bookmarks.append({
-            "title": title,
-            "page": page_num,
-            "is_parent": is_parent,
-            "level": level
-        })
-        
-        # Recursively process children, but only if we haven't hit our depth limit
-        if has_children and level < max_level:
-            bookmarks.extend(extract_bookmarks(outline[i+1], reader, level + 1, max_level))
-            
-    return bookmarks
 
-def chop_master_pdf(output_dir="_chopped", skip_body=True):
-    """
-    Finds the master PDF in the target dir, slices it by chapter, and outputs result.
-    """
-    pdf_files = list(Path(INPUT_DIRECTORY).glob("*.pdf"))
-    
-    if not pdf_files:
-        print(f"❌ Error: No PDF found in '{INPUT_DIRECTORY}/'.")
-        return
-        
-    master_path = pdf_files[0]
-    print(f"📖 Found master PDF: {master_path.name}")
-    
-    out_dir = Path(output_dir).expanduser()
+def main():
+    build_dir, build, open_folder = parse_arguments(sys.argv[1:])
+    out_dir = exports_directory() / build
+    # pypdf reports every link it drops (those into the rest of the course)
+    logging.getLogger("pypdf").setLevel(logging.ERROR)
+
+    master, reader, marks = course_pdf(build_dir)
+    docs = documents(reader, marks)
+    print(f"📖 {master}: {len(docs)} document{'' if len(docs) == 1 else 's'}, into {out_dir}/")
     out_dir.mkdir(parents=True, exist_ok=True)
-    
-    reader = PdfReader(master_path)
-    total_pages = len(reader.pages)
-    
-    raw_bookmarks = extract_bookmarks(reader.outline, reader)
-    
-    # Determine the sub-document level
-    # Quarto puts Chapters at level 1 (or level 2 if using Parts)
-    # We find the deepest level of a known main document to establish our cutoff
-    doc_level = 1
-    for b in raw_bookmarks:
-        if b["title"] in ["Syllabus", "References"] or "Homework" in b["title"]:
-            if b["level"] > doc_level:
-                doc_level = b["level"]
-                
-    # Filter out sub-sections (## and ###) that are deeper than the document level
-    bookmarks = [b for b in raw_bookmarks if b["level"] <= doc_level]
 
-    # Filter out duplicate boundaries
-    cuts = []
-    seen_pages = set()
-    for b in bookmarks:
-        if b["page"] not in seen_pages:
-            cuts.append(b)
-            seen_pages.add(b["page"])
-
-    print(f"✂️ Identified {len(cuts)} structural sections. Slicing...")
-
-    reached_endmatter = False
-    for i, cut in enumerate(cuts):
-        
-        # Trigger the endmatter flag if we hit an artifact or the references (hard-coded in case it isn't regarded as an artifact)
-        if cut["title"] in ARTIFACTS or cut["title"] == "References":
-            reached_endmatter = True
-
-        # Skip course notes (these are published elsewhere)
-        if skip_body and not reached_endmatter:
-            print(f"    ⏭️ Skipping main text: {cut['title']}")
-            continue
-
-        # Skip explicitly blacklisted structural artifacts
-        if cut["title"] in ARTIFACTS:
-            print(f"    ⏭️ Skipping artifact: {cut['title']}")
-            continue
-
-        start_page = cut["page"]
-        end_page = cuts[i+1]["page"] if i + 1 < len(cuts) else total_pages
-        length = end_page - start_page
-        
-        if cut["is_parent"] and length == 1:
-            print(f"    ⏭️ Skipping title page: {cut['title']}")
-            continue
-        
+    written, taken = [], set()
+    for n, (title, first, end) in enumerate(docs, start=1):
+        name = base = file_name(title, n)
+        k = 1
+        while name.casefold() in taken:  # macOS and Windows don't tell "A" from "a"
+            k += 1
+            name = f"{base} ({k})"
+        if k > 1:
+            print(f"⚠️  Another document is titled \"{title}\"; this one is saved as \"{name}.pdf\".")
+        taken.add(name.casefold())
         writer = PdfWriter()
-        for p in range(start_page, end_page):
-            writer.add_page(reader.pages[p])
-            
-        safe_title = re.sub(r'[^a-zA-Z0-9_\- ]', '', cut["title"]).strip()
-        out_file = out_dir / f"{safe_title}.pdf"
-        
-        with open(out_file, "wb") as f:
+        writer.append(reader, pages=(first, end), import_outline=False)
+        writer.add_metadata({"/Title": title})
+        path = out_dir / f"{name}.pdf"
+        with open(path, "wb") as f:
             writer.write(f)
-            
-        print(f"  📄 Saved: {out_file.name} (Pages {start_page+1}-{end_page})")
+        written.append(path.name)
+        pages = f"page {first + 1}" if end - first == 1 else f"pages {first + 1}–{end}"
+        print(f"  📄 {path.name} ({pages})")
+
+    left = sorted(p.name for p in out_dir.glob("*.pdf") if p.name not in written)
+    if left:
+        print(f"ℹ️  Also in {out_dir}/, from an earlier build (delete any that are stale):")
+        for name in left:
+            print(f"     {name}")
+    if open_folder:
+        open_directory(out_dir)
+
 
 if __name__ == "__main__":
-    chop_master_pdf(OUTPUT_DIRECTORY)
-    open_directory(OUTPUT_DIRECTORY)
+    main()
