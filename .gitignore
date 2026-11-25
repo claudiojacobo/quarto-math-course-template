@@ -19,6 +19,10 @@ Thumbs.db
 # Output files
 *.pdf
 
+# Slides, rendered beside their sources (slides/_quarto.yml)
+slides/*.html
+slides/*_files/
+
 # LaTeX auxiliary files
 *.aux
 *.bbl

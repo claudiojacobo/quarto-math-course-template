@@ -29,11 +29,11 @@ while [[ "$#" -gt 0 ]]; do
         -h|--help)
             echo "Usage: ./build.sh [options]"
             echo "Options:"
-            echo "  -p, --preview      Preview (with live edits) instead of PDF build"
+            echo "  -p, --preview      Preview (with live edits) instead of PDF build; renders the slides first"
             echo "  -s, --student      Build/preview the student version (no solutions or exams)"
             echo "  -a, --accessible   Student preview with an accessibility report on each page"
             echo "  -t, --tagged       Accessible (tagged, PDF/UA-2) PDF; slow, see _quarto-tagged.yml"
-            echo "  -f, --full         Render both HTML and PDF formats (non-preview)"
+            echo "  -f, --full         Render both HTML and PDF formats (non-preview), and the slides"
             echo "  -h, --help         Show this help message"
             exit 0
             ;;
@@ -66,6 +66,14 @@ source .venv/bin/activate
 
 echo "🔍 Checking dependencies..."
 python -m pip install --quiet -r requirements.txt
+
+# The slides (slides/, a Quarto project of its own: see slides/_quarto.yml)
+# render in place before the website, which copies them in. A PDF alone has
+# no slides, so it skips them.
+if [[ ( $PREVIEW -eq 1 || $FULL -eq 1 ) && -f slides/_quarto.yml ]] && compgen -G "slides/*.qmd" > /dev/null; then
+    echo "🎞️ Rendering the slides: 'quarto render slides'"
+    quarto render slides
+fi
 
 # Build the Quarto command dynamically
 Q_CMD=(quarto)

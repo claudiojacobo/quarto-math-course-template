@@ -1,0 +1,22 @@
+# The course's slides: each .qmd file in this folder is a deck (README,
+# "Slides"). Quarto doesn't render slides inside a book, so slides/ is a
+# small project of its own, sharing the course's pieces:
+#
+#   _extensions     a link to the course's own _extensions/ folder, not a
+#                   copy: `quarto update` in the course's folder updates both
+#   _variables.yml  a link to the course's own: {{< var course.name >}} and
+#                   the rest work in a deck as in the notes
+#   macros-file     the course's macros.tex, as on the website and in the PDF
+#   bibliography    the course's references.bib
+#
+# Decks render in place, beside their sources: ./build.sh does it before the
+# website. The instructor's website copies them in (resources: in
+# ../_quarto-instructor.yml); the students' has none unless you move those
+# lines to ../_quarto.yml.
+project:
+  type: default
+
+format: mathkit-revealjs
+
+macros-file: ../macros.tex
+bibliography: ../references.bib

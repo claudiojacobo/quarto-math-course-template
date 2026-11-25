@@ -11,10 +11,11 @@ This is a sample course, made up to show what the template can do. Look for:
 + Homework with solutions that only the instructor build shows (@exr-hypotenuse-calculation);
 + A concept map of the notes (on the website), with a homework exercise on it beside the results it uses;
 + A practice exam whose solutions open with a click online but stay out of the PDF, and a midterm and quiz with automatic grade tables (instructor build only);
++ Lecture slides on the same macros, blocks and theorems (`slides/`), in the instructor's website only: one shown inside @sec-hypersquares, and a list of them all at the end;
 + A syllabus filled in from `_variables.yml`.
 ::::
 
-## Welcome to *Math 401: Non-Riemannian Hypersquares*!
+## Welcome to *{{< var course.subject >}} {{< var course.number >}}: {{< var course.name >}}*!
 
 The notes are meant to follow the course, day by day. Because the whole course is one book, theorems, exercises and exam questions can be cross-referenced throughout the entire document. Something like @thm-pythagoras is a click away from anywhere in the course!
 

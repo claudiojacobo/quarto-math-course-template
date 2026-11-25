@@ -6,6 +6,15 @@ book:
     - part: "Exams"
       contents:
         - exams/midterm-1.qmd
+    - lectures.qmd   # the list of slides (web only)
 
 project:
   output-dir: _instructor
+  # The slides (slides/, a project of its own: slides/_quarto.yml), which
+  # build.sh renders in place, are copied into the instructor's website only.
+  # To publish them to students, move these lines to _quarto.yml (README,
+  # "Slides").
+  resources:
+    - /slides/*.html
+    - /slides/*_files/
+    - /slides/figures/

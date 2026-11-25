@@ -1,10 +1,11 @@
 title: mathkit
 author: Claudio Gómez-Gonzáles
-version: 0.17.1
+version: 0.18.11
 quarto-required: ">=1.8.0"
 contributes:
   shortcodes:
     - concept-map.lua         # {{< concept-map >}}: a map of a book's definitions, theorems, examples
+    - deck.lua                # {{< deck slides/x.qmd >}}: a deck shown in a page; {{< decks slides >}}: a list of them
   formats:
     common:
       # Filters run in this order for every format.
@@ -34,6 +35,9 @@ contributes:
           at: post-render
         - path: unnumbered-parts.lua    # unnumbered-parts: [...] → those parts without a number in the PDF
           at: post-render
+        # Slides (see "Slides" in the mathkit README):
+        - path: slides.lua              # slides: math as on web pages (MathJax 4, the same macros); heading-form block headers
+          at: post-render
     html:
       theme:
         light: [default, custom.scss]
@@ -47,6 +51,18 @@ contributes:
       include-after-body:
         - figure-links.html       # captioned figures' links become corner badges (see figure-links.lua)
       toc: true
+    revealjs:
+      theme: [default, revealjs.scss]
+      html-math-method: plain     # math goes to MathJax 4 through slides.lua, as on web pages
+      include-in-header:
+        - mathjax-config.html     # the same macros and settings as web pages
+      include-after-body:
+        - reveal-support.html     # reduced motion, relayout after MathJax, applets, a screen-reader report
+      width: 1280                 # 16:9
+      height: 720
+      slide-number: true
+      transition: fade            # none when the reader asks for reduced motion (reveal-support.html)
+      history: false              # the address follows the slide, but one Back leaves the deck (Quarto's default puts every slide in the history)
     pdf:
       pdf-engine: lualatex
       include-in-header:

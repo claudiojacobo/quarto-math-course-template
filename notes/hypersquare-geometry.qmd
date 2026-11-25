@@ -2,6 +2,13 @@
 
 Having established the classical framework in @sec-polytopes, we now consider a modification in which the ambient space is no longer assumed to carry a Riemannian metric. A *hypersquare* will refer, informally, to an $n$-cube equipped with a combinatorial structure that replaces the usual smooth notions of distance and curvature.
 
+<!-- This chapter's lecture slides, shown in the page (README, "Slides"):
+     in the instructor's website only, which is the one that has the decks;
+     the PDF never shows them. -->
+:::: {.content-visible when-profile="instructor"}
+{{< deck slides/hypersquares.qmd >}}
+::::
+
 ::: {#def-hypersquare}
 #### Hypersquare
 [@exm-unit-cube @def-face]{.uses}

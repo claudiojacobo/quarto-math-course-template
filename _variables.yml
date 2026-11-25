@@ -1,5 +1,6 @@
 course:
   name: "Non-Riemannian Hypersquares"
+  subject: "Math"   # with the number, the course's code: "Math 401"
   number: "401"
   term: "Spring 2026"
   prerequisites: "Math 354 or instructor permission"

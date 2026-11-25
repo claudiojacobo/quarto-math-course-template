@@ -1,0 +1,174 @@
+---
+# A sample lecture. A new deck is a new .qmd file in this folder, starting
+# with front matter like this (README, "Slides"). What every deck here shares
+# (the format, the course's macros and references) is in slides/_quarto.yml.
+title: "Squares without Pythagoras"
+subtitle: "Why hypersquares are non-Riemannian"
+# The instructor, and the course on the line under, from _variables.yml:
+author: "{{< var instructor.name >}}"
+institute: "{{< var course.subject >}} {{< var course.number >}}: {{< var course.name >}}"
+# Its heading in the list of slides (lectures.qmd): this chapter of the notes.
+part: sec-hypersquares
+---
+
+## Today
+
+<!-- Every slide has a heading: it is how a screen reader moves through a deck. -->
+
+- A plane whose circles are squares
+- Where Pythagoras fails (and what this means for us!)
+- The fundamental object: cubes without metrics
+
+::: {.notes}
+Speaker notes: press `s` for the speaker view, with these notes, the next slide and a timer. They are part of the published page, so don't put anything private here!
+
+Open by asking who has ever measured a distance by its larger coordinate (a chessboard king, a city grid with diagonal streets).
+:::
+
+## Measuring with the max
+
+<!-- fig-alt says what the picture shows, for someone who can't see it; the
+     caption is for everyone. The curves differ in line style as well as color. -->
+
+:::: {.columns}
+::: {.column width="62%"}
+![The unit circles $\Norm{v} = 1$ of three norms on $\Rb^2$.](figures/unit-circles.svg){#fig-unit-circles fig-alt="Three closed curves around the origin, each through the points (1, 0), (0, 1), (−1, 0) and (0, −1). Solid: a square with corners at (±1, ±1), where the max of |x| and |y| is 1. Dashed: the round circle, x squared plus y squared equals 1. Dotted: a diamond with its corners on the axes, where |x| plus |y| is 1. The diamond lies inside the circle, and the circle inside the square."}
+:::
+::: {.column width="38%"}
+Three ways to measure $v = (x, y)$:
+$$
+\begin{aligned}
+\Norm{v}_\infty &= \max\{\Abs{x}, \Abs{y}\} \\
+\Norm{v}_2 &= \sqrt{x^2 + y^2} \\
+\Norm{v}_1 &= \Abs{x} + \Abs{y}
+\end{aligned}
+$$
+Each is a *norm*. @fig-unit-circles draws their unit circles: for $\Norm{\cdot}_\infty$, a square.
+:::
+::::
+
+::: {.notes}
+Say what the picture shows: three curves through the same four points on the axes. The round circle in the middle, the square around it, the diamond inside.
+
+A norm: positive away from zero, scales with $v$, and satisfies the triangle inequality. All three do.
+:::
+
+## Pythagoras fails {auto-animate=true}
+
+<!-- Auto-animate: this slide and the next share a title. On the next press,
+     what the two have in common (the title, the inequality, the sentence
+     under it) moves to its new place, and what is new fades in; the red
+     block waits until the moves are done (data-auto-animate-delay). With
+     reduced motion asked for, the slide simply changes. -->
+
+::: {#exm-three-four}
+#### The 3-4-5 triangle, measured by the max
+The legs $(3, 0)$ and $(0, 4)$ have $\Norm{\cdot}_\infty$-lengths $3$ and $4$, but the hypotenuse $(3, 4)$ has length $\max\{3, 4\} = 4$:
+
+$$
+3^2 + 4^2 = 25 \neq 16 = 4^2 .
+$$
+:::
+
+So the Pythagorean theorem, [Theorem 1.1](../notes/polytopes.html#thm-pythagoras) in the notes, fails for $\Norm{\cdot}_\infty$: the hypotenuse of [Homework 0](../homework/hw-0.html#exr-hypotenuse-calculation) shrinks from $5$ to $4$.
+
+::: {.notes}
+Ask for the hypotenuse before showing it. "Right angle" here is the usual one: the max norm has no angles of its own to offer, which is the point of what comes next.
+:::
+
+## Pythagoras fails {auto-animate=true}
+
+$$
+3^2 + 4^2 = 25 \neq 16 = 4^2 .
+$$
+
+So the Pythagorean theorem, [Theorem 1.1](../notes/polytopes.html#thm-pythagoras) in the notes, fails for $\Norm{\cdot}_\infty$: the hypotenuse of [Homework 0](../homework/hw-0.html#exr-hypotenuse-calculation) shrinks from $5$ to $4$.
+
+::: {.block-caution data-auto-animate-delay="0.6" data-auto-animate-duration="0.5"}
+::: {.block-header}
+Non-Riemannian is not non-metric
+:::
+$d(u, v) = \Norm{u - v}_\infty$ is still a distance, triangle inequality and all. What fails is the inner product, and with it angles.
+:::
+
+::: {.notes}
+A space can have a perfectly good distance and still no inner product behind it: that is what "non-Riemannian" will mean in this course.
+:::
+
+## Why: no inner product
+
+<!-- A theorem, then its use in steps: each .fragment waits for a click.
+     .fade-in-then-semi-out steps back when the next one comes; mathkit
+     draws it in a lighter color that still reads. -->
+
+::: {#thm-jordan-von-neumann}
+#### Jordan–von Neumann
+A norm comes from an inner product exactly when, for all $u$ and $v$,
+$$
+\Norm{u + v}^2 + \Norm{u - v}^2 = 2 \Norm{u}^2 + 2 \Norm{v}^2 .
+$$ {#eq-parallelogram}
+:::
+
+::: {.fragment .fade-in-then-semi-out}
+For $\Norm{\cdot}_\infty$, $u = (1, 0)$ and $v = (0, 1)$: the left side of @eq-parallelogram is $1 + 1 = 2$, the right side $2 + 2 = 4$.
+:::
+
+::: {.fragment}
+So no inner product gives these lengths (@thm-jordan-von-neumann): this plane is **non-Riemannian**.
+:::
+
+::: {.notes}
+Why no Riemannian metric gives these distances either, not even one that changes from point to point: if a metric $g$ gave the distance $\Norm{p - q}_\infty$, the length of a tangent vector $v$ at $p$ would be the limit of $\Norm{tv}_\infty / t$, which is $\Norm{v}_\infty$, and it would also be $\sqrt{g_p(v, v)}$, a norm from an inner product. The theorem rules that out.
+
+$\Norm{\cdot}_1$ fails too, the other way: the left side is $8$, the right side $4$.
+:::
+
+## In this plane, $\pi = 4$
+
+Circumference over diameter, each measured with its own norm:
+
+| norm | unit circle | its "$\pi$" |
+|:--|:--|:--:|
+| $\Norm{\cdot}_2$ | a circle | $3.14159\ldots$ |
+| $\Norm{\cdot}_\infty$ | a square | $4$ |
+| $\Norm{\cdot}_1$ | a diamond | $4$ |
+
+: Circumference over diameter, for the unit circles of @fig-unit-circles {#tbl-pi}
+
+::: {.fragment}
+Each side of the square has $\Norm{\cdot}_\infty$-length $2$, so the circumference is $8$. Of all the $p$-norms, $\Norm{\cdot}_2$ gives the smallest "$\pi$" [@AT2000].
+:::
+
+::: {.notes}
+The diamond works the same way: each side, from $(1, 0)$ to $(0, 1)$, has $\Norm{\cdot}_1$-length $2$.
+:::
+
+## What the course keeps
+
+<!-- A block's header can also be written as a heading. -->
+
+::: {.block-idea}
+#### Keep the cube, drop the metric {.block-header}
+The unit ball of $\Norm{\cdot}_\infty$ in $\Rb^n$ is the cube $[-1, 1]^n$. Its faces need no metric: it has $\binom{n}{k} 2^{n-k}$ of dimension $k$, by [Proposition 1.1](../notes/polytopes.html#prp-cube-faces).
+:::
+
+A hypersquare $\Hsq{n}$ keeps exactly this: the cube's faces, with a transport operator on each edge in place of a metric ([Definition 2.1](../notes/hypersquare-geometry.html#def-hypersquare)). Each square face carries one coherence condition, so $\Hsq{3}$ has $\binom{3}{2} 2^{1} = 6$.
+
+::: {.notes}
+$\Hsq{n}$ is the course's own macro, from `macros.tex`; $\Rb$ and $\Norm{v}$ come with mathkit. The slides and the notes share both.
+:::
+
+## For next time
+
+- Read [Hypersquare Geometry](../notes/hypersquare-geometry.html), the notes' second chapter.
+- Start [Homework 1](../homework/hw-1.html).
+- Think about: what is "$\pi$" for $\Norm{v}_p = \left(\Abs{x}^p + \Abs{y}^p\right)^{1/p}$ as $p$ runs from $1$ to $\infty$?
+
+::: {.notes}
+The answer: it is $4$ at both ends, $p = 1$ and $p = \infty$, and smallest at $p = 2$, where it is $\pi$ [@AT2000].
+:::
+
+## References
+
+::: {#refs}
+:::

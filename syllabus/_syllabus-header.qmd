@@ -9,7 +9,7 @@
     \pagestyle{plain} 
     \setcounter{page}{1}
     \begin{center}
-        {\Large Math {{< var course.number >}}: {{< var course.name >}}}
+        {\Large {{< var course.subject >}} {{< var course.number >}}: {{< var course.name >}}}
     \end{center}
 
     \section*{Course Basics}

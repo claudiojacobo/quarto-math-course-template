@@ -1,0 +1,10 @@
+# Lecture Slides {.unnumbered .web-only}
+
+<!-- The instructor's list of every deck in slides/ (README, "Slides"). It is
+     listed in _quarto-instructor.yml, so only the instructor's website has
+     it, and .web-only keeps it out of the PDF. The decks themselves are in
+     both websites. -->
+
+Every deck in `slides/`, in order: click one to present it. In the slides, {{< kbd F >}} is full screen and {{< kbd S >}} the speaker view, with your notes; the browser's Back brings you here.
+
+{{< decks slides >}}
