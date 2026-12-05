@@ -66,3 +66,15 @@
 .cm-list-cor { border-left-color: var(--cm-cor); } .cm-list-cnj { border-left-color: var(--cm-cnj); }
 .cm-list-exr { border-left-color: var(--cm-exr); }
 .cm-list-exm { border-left-color: var(--cm-exm); }
+
+/* In a statement (concept-map.lua): a listing's caption; a Mermaid diagram,
+   drawn in place of the line that says it is in the notes (concept-map.js),
+   at its own size where there is room and scrolling sideways where not. */
+.cm-caption p { font-style: italic; margin-bottom: 0.2rem; }
+/* a block of code is not a word of code in a sentence: without the tint a
+   theme gives those, which under a string's green fell short of 4.5:1 */
+.cm-card-statement pre code, .cm-list-statement pre code { background: none; }
+.cm-diagram.is-drawn > .cm-in-notes { display: none; }
+.cm-diagram-drawing { overflow-x: auto; margin: 0.4rem 0 0.6rem; text-align: center; }
+.cm-diagram-drawing svg { display: block; margin: 0 auto; height: auto; }
+.cm-diagram-drawing:focus-visible { outline: 2px solid var(--cm-accent); outline-offset: 2px; }

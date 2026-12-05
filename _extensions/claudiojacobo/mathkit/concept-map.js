@@ -36,7 +36,14 @@
    card shows it. Click it: everything it depends on (all the way down) and
    what uses it directly stay lit, and the card stays. Dragging, zooming,
    the List view, full screen, the keyboard and links to an item
-   (concepts.html#prp-x, concepts.html#cm-item-prp-x): see graph-view.js. */
+   (concepts.html#prp-x, concepts.html#cm-item-prp-x): see graph-view.js.
+
+   Diagrams: a statement with a Mermaid cell carries its source under a line
+   saying the diagram is in the notes (concept-map.lua). When the statement
+   is shown, the diagram is drawn in the line's place by the site's own copy
+   of Mermaid (Quarto's, in site_libs/quarto-diagram/, there whenever a page
+   of the site has a diagram), loaded then and not before. If it can't be
+   loaded, or can't draw it, the line stays. */
 (function () {
   "use strict";
 
@@ -66,6 +73,66 @@
   const KIND_PLURAL = { def: "Definitions", thm: "Theorems", prp: "Propositions", lem: "Lemmas",
                         cor: "Corollaries", cnj: "Conjectures", exm: "Examples", exr: "Exercises" };
   const KIND_ORDER = ["def", "thm", "prp", "lem", "cor", "cnj", "exm", "exr"];
+
+  // ---------- diagrams in statements (see the top of this file) ----------
+  const MIN_SCALE = 0.6;           // a diagram wider than its card shrinks this far, then scrolls
+  let mermaidLoading = null, drawn = 0;
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = src; s.onload = resolve; s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+  // Mermaid, as the site's pages with diagrams load it: Quarto's copy, then
+  // its settings (mermaid-init.js), found beside this page's other site_libs.
+  function withMermaid() {
+    if (window.mermaid) return Promise.resolve(window.mermaid);
+    if (!mermaidLoading) {
+      const lib = document.querySelector('script[src*="site_libs/"], link[href*="site_libs/"]');
+      const url = lib && (lib.src || lib.href);
+      if (!url) return Promise.reject(new Error("no site_libs"));
+      const base = url.slice(0, url.indexOf("site_libs/") + 10) + "quarto-diagram/";
+      mermaidLoading = loadScript(base + "mermaid.min.js")
+        .then(() => loadScript(base + "mermaid-init.js").catch(() => {}))
+        .then(() => window.mermaid || Promise.reject(new Error("no mermaid")));
+    }
+    return mermaidLoading;
+  }
+  function drawDiagrams(el) {
+    const boxes = [...el.querySelectorAll('.cm-diagram[data-diagram="mermaid"]:not(.is-drawn)')];
+    if (!boxes.length) return;
+    withMermaid().then(async mermaid => {
+      const api = mermaid.mermaidAPI && mermaid.mermaidAPI.render ? mermaid.mermaidAPI : mermaid;
+      for (const box of boxes) {
+        const source = box.querySelector(".cm-diagram-source");
+        if (!source || box.classList.contains("is-drawn")) continue;
+        try {
+          const { svg: markup } = await api.render("cm-diagram-" + (++drawn), source.textContent);
+          const holder = document.createElement("div");
+          holder.className = "cm-diagram-drawing";
+          holder.innerHTML = markup;
+          const picture = holder.querySelector("svg");
+          if (!picture) continue;
+          picture.classList.add("mermaid-js");            // the theme's diagram styles (_cells.scss)
+          picture.setAttribute("role", "img");
+          picture.removeAttribute("aria-roledescription");
+          picture.setAttribute("aria-label", box.dataset.alt || "Diagram");
+          // its own size, or down to MIN_SCALE of it to fit; wider than that, it scrolls
+          const width = picture.viewBox && picture.viewBox.baseVal ? picture.viewBox.baseVal.width : 0;
+          if (width > 0) {
+            picture.style.maxWidth = "none";
+            picture.style.width = `min(${Math.ceil(width)}px, max(100%, ${Math.ceil(width * MIN_SCALE)}px))`;
+          }
+          holder.tabIndex = 0;                            // scrolled sideways from the keyboard
+          holder.setAttribute("role", "group");
+          holder.setAttribute("aria-label", "Diagram");
+          box.insertBefore(holder, box.firstChild);
+          box.classList.add("is-drawn");
+        } catch (e) { /* the line saying where the diagram is stays */ }
+      }
+    }).catch(() => {});
+  }
 
   function init() {
     const root = document.getElementById("concept-map");
@@ -368,6 +435,7 @@
         for (const el of st.querySelectorAll("[id]")) el.removeAttribute("id");
         for (const a of st.querySelectorAll("a.footnote-ref")) a.removeAttribute("href");
         for (const a of st.querySelectorAll("a.footnote-back")) a.remove();
+        drawDiagrams(st);
         for (const c of st.querySelectorAll("span.citation[data-cites]")) {   // references to other items
           const target = view.byId.get(c.dataset.cites);
           if (target) c.replaceWith(chip(target));
@@ -400,6 +468,7 @@
       if (!st) return;
       st.classList.remove("mathjax_ignore", "tex2jax_ignore");
       GraphView.withMathJax(mj => mj.typesetPromise([st]));
+      drawDiagrams(st);
     }, true);
     // Printing prints the list, every statement open (graph-view.js opens
     // them): those not typeset yet are typeset now, before the page is laid

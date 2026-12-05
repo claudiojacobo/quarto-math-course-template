@@ -24,6 +24,33 @@ chapter is "Exercise 2.3", like the other kinds. Any item with the class
 
 Instructor-only content (.solution divs, and anything shown or hidden by
 profile: .content-visible when-profile="instructor") is never on the map.
+Content for another format is left out, as Quarto leaves it out of a web page
+(.content-visible when-format="pdf", .content-hidden when-format="html", and
+unless-format), and content for the web kept: a diagram written twice, with
+amscd's CD for MathJax and tikz-cd for the PDF, shows once.
+
+Labelled display equations ($$ … $$ {#eq-…}) are numbered as Quarto numbers
+them, per chapter and in order ("(6.1)"), and a reference to one reads
+"Equation 6.1", linked to it in the notes. So are labelled figures, tables
+and listings (#fig-…, #tbl-…, #lst-…: a div, an image, a table's caption, a
+cell's `label:` or `lst-label:`): "Figure 3.2", with its caption. (One
+labelled inside a .solution counts in the instructor's notes but not here, so
+an instructor's map could number a later one in that chapter one short.)
+
+Code cells (```{sage}, ```{python}, …) are shown as their page shows them,
+as far as the source says: no "#| …" option lines and no lines ending in
+"#hide"; no code where `echo: false` (the cell's, the page's `execute:`, or
+the project's); nothing for `include: false`; a listing's caption above its
+code. What a cell draws exists only once its page is rendered, so the map
+can't show it: a figure becomes a line, "Figure 3.2 (in the notes): its
+caption" (its `fig-alt` if it has no caption), linked to it. A Mermaid cell's
+source goes along with such a line, and concept-map.js draws the diagram in
+its place with the site's own copy of Mermaid.
+
+Shortcodes Pandoc doesn't know are written out where a statement can show
+them ({{< kbd Enter >}} as a key, {{< var … >}} as its value from
+_variables.yml) and left out otherwise (a page break, a video), and an
+image's address is made relative to the map's page.
 
 A label="…" is for a title too long for the map, or an item without a title:
   ::: {#prp-ring-basics label="Arithmetic in a ring"}
@@ -68,11 +95,36 @@ local KINDS = {
   cor = "Corollary", exm = "Example", cnj = "Conjecture", exr = "Exercise",
 }
 
+-- What Quarto numbers besides the items and equations, by its label's prefix.
+local FLOATS = { fig = "Figure", tbl = "Table", lst = "Listing" }
+
+-- A link's target that stands for "the item this is in", until the item is known.
+local SELF = "#cm-self"
+
+local function esc(s)
+  return (s:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"):gsub('"', "&quot;"))
+end
+
 -- Blocks for the instructor only, which must never reach the map: solutions,
 -- and anything shown or hidden by profile.
 local function instructor_only(el)
   return el.classes:includes("solution") or el.attributes["when-profile"] ~= nil
     or el.attributes["unless-profile"] ~= nil
+end
+
+-- Whether a block or span is shown on a web page, by format: nil if it says
+-- nothing about format, else true or false (Quarto's own matching, so "pdf"
+-- and "latex" are one, and "html" covers html4 and html5).
+local function shown_on_the_web(el)
+  local visible, hidden = el.classes:includes("content-visible"), el.classes:includes("content-hidden")
+  local when, unless = el.attributes["when-format"], el.attributes["unless-format"]
+  if not (visible or hidden) or not (when or unless) then return nil end
+  local function matches(list)
+    for f in list:gmatch("[^,%s]+") do if quarto.doc.is_format(f) then return true end end
+    return false
+  end
+  local condition = (not when or matches(when)) and (not unless or not matches(unless))
+  if visible then return condition else return not condition end
 end
 
 local function read_file(path)
@@ -96,12 +148,131 @@ local function expand_includes(text, root, dir, depth)
   end))
 end
 
--- Code cells as plain code blocks: ```{sage} (with or without options) isn't
--- Pandoc's own syntax, Quarto turns it into a cell before Pandoc reads the
--- file, and read as it stands it can swallow what follows it (a "#| …" or
--- "# comment" line is a heading to Pandoc), items and all.
+-- Code cells as plain code blocks, marked as cells (.cm-cell): ```{sage} (with
+-- or without options) isn't Pandoc's own syntax, Quarto turns it into a cell
+-- before Pandoc reads the file, and read as it stands it can swallow what
+-- follows it (a "#| …" or "# comment" line is a heading to Pandoc), items and all.
 local function plain_code_cells(text)
-  return (("\n" .. text):gsub("(\n[ \t]*```+)[ \t]*{(%a[%w_%-]*)[^}\n]*}([ \t]*\n)", "%1%2%3"):sub(2))
+  return (("\n" .. text):gsub("(\n[ \t]*```+)[ \t]*{(%a[%w_%-]*)[^}\n]*}([ \t]*\n)", "%1{.%2 .cm-cell}%3"):sub(2))
+end
+
+-- Markdown, a caption say, as inlines (nil if it has none).
+local function markdown_inlines(text)
+  local first = pandoc.read(text, "markdown").blocks[1]
+  return first and first.content and #first.content > 0 and first.content or nil
+end
+
+-- A cell option's value as inlines (nil if it has none); as a list of them
+-- (fig-cap is one caption or a list of captions); as a string.
+local function option_inlines(value)
+  local ty = pandoc.utils.type(value)
+  if ty == "Inlines" then return #value > 0 and value or nil end
+  if ty == "Blocks" then return value[1] and value[1].content or nil end
+  if ty == "string" then return markdown_inlines(value) end
+  return nil
+end
+local function option_list(value)
+  local out = {}
+  if pandoc.utils.type(value) == "List" then
+    for _, item in ipairs(value) do out[#out + 1] = option_inlines(item) end
+  else
+    out[1] = option_inlines(value)
+  end
+  return out
+end
+local function option_string(value)
+  if value == nil or type(value) == "boolean" then return nil end
+  local text = pandoc.utils.stringify(value)
+  return text ~= "" and text or nil
+end
+
+-- A cell's options and its code. The options are its leading "#| key: value"
+-- lines ("%%|" in a Mermaid cell, "//|" in an OJS one), read as YAML, as Quarto
+-- reads them; the code is the rest, without the lines ending in "#hide"
+-- (hide-lines.lua) and without blank lines at either end.
+local function cell_parts(text)
+  local yaml, code, leading = {}, {}, true
+  for line in (text .. "\n"):gmatch("([^\n]*)\n") do
+    local option = leading and (line:match("^%s*#|%s?(.*)$") or line:match("^%s*%%%%|%s?(.*)$")
+      or line:match("^%s*//|%s?(.*)$"))
+    if option then
+      yaml[#yaml + 1] = option
+    elseif not (leading and line:match("^%s*$")) then
+      leading = false
+      if not line:match("#hide%s*$") then code[#code + 1] = line end
+    end
+  end
+  while #code > 0 and code[#code]:match("^%s*$") do code[#code] = nil end
+  local options = {}
+  if #yaml > 0 then
+    local ok, meta = pcall(function()
+      return pandoc.read("---\n" .. table.concat(yaml, "\n") .. "\n---\n", "markdown").meta
+    end)
+    if ok and meta and next(meta) ~= nil then
+      options = meta
+    else                                    -- not YAML (a colon in a caption without quotes, say): line by line
+      for _, line in ipairs(yaml) do
+        local key, value = line:match("^([%w_%-]+):%s*(.-)%s*$")
+        if key and value == "false" then options[key] = false
+        elseif key and value == "true" then options[key] = true
+        elseif key and value ~= "" then options[key] = markdown_inlines(value) end
+      end
+    end
+  end
+  return options, table.concat(code, "\n")
+end
+
+-- Quarto's shortcodes, which Pandoc doesn't know. Outside code blocks, the
+-- ones a statement can show are written out ({{< kbd Enter >}} as a key,
+-- {{< var course.name >}} as its value in _variables.yml) and the rest are
+-- left out (a page break, a video), rather than shown as "{{< … >}}".
+-- {{{< … >}}}, Quarto's way of showing a shortcode itself, stays "{{< … >}}".
+local function expand_shortcodes(text, variables)
+  local function expand(name, rest)
+    if name == "kbd" then
+      local key = nil
+      for token in rest:gmatch("%S+") do
+        if not token:find("=", 1, true) then key = token; break end
+        key = key or token:match("=(.*)$")
+      end
+      key = key and key:gsub('^"(.*)"$', "%1")
+      return key and key ~= "" and ("<kbd>" .. esc(key) .. "</kbd>") or ""
+    elseif name == "var" then
+      local value = variables
+      for part in rest:gmatch("[^%.%s]+") do
+        value = type(value) == "table" and value[part] or nil
+      end
+      if value == nil or pandoc.utils.type(value) == "table" then return "" end
+      if pandoc.utils.type(value) == "Inlines" then
+        return (pandoc.write(pandoc.Pandoc({ pandoc.Plain(value) }), "markdown"):gsub("%s+$", ""))
+      end
+      return pandoc.utils.stringify(value)
+    end
+    return ""
+  end
+  local out, fence = {}, nil
+  for line in (text .. "\n"):gmatch("([^\n]*)\n") do
+    local f = line:match("^%s*(```+)") or line:match("^%s*(~~~+)")
+    if fence then
+      if f and f:sub(1, 1) == fence:sub(1, 1) and #f >= #fence and line:match("^%s*[`~]+%s*$") then fence = nil end
+    elseif f then
+      fence = f
+    elseif line:find("{{<", 1, true) then
+      line = line:gsub("{{{<(.-)>}}}", "\1%1\2")
+        :gsub("{{<%s*([%w_%-]+)%s*(.-)%s*>}}", expand)
+        :gsub("\1(.-)\2", "{{<%1>}}")
+    end
+    out[#out + 1] = line
+  end
+  return table.concat(out, "\n")
+end
+
+-- _variables.yml, for {{< var … >}}.
+local function read_variables(root)
+  local text = read_file(pandoc.path.join({ root, "_variables.yml" }))
+  if not text then return {} end
+  local ok, meta = pcall(function() return pandoc.read("---\n" .. text .. "\n---\n", "markdown").meta end)
+  return ok and meta or {}
 end
 
 -- The text without its fenced code blocks (whose lines are code, not markdown).
@@ -122,7 +293,8 @@ end
 
 -- The project's _quarto.yml: the chapter files of the book, in order (parts
 -- flattened), each with the title of its part ("" outside any part), then the
--- appendices' (appendix = true), and the bibliography files.
+-- appendices' (appendix = true), the bibliography files, and whether cells
+-- show their code (`execute: echo:`; nil if it doesn't say).
 local function project(root)
   local text = read_file(pandoc.path.join({ root, "_quarto.yml" }))
   if not text then return { chapters = {}, bibliography = {} } end
@@ -152,7 +324,9 @@ local function project(root)
       bib[1] = pandoc.utils.stringify(b)
     end
   end
-  return { chapters = files, bibliography = bib }
+  local echo = nil
+  if type(meta.execute) == "table" then echo = meta.execute.echo end
+  return { chapters = files, bibliography = bib, echo = echo }
 end
 
 -- The bibliography's entries, as id -> "Dummit & Foote" (one author: "Lang";
@@ -237,10 +411,11 @@ end
 -- are made relative to the page's folder).
 local function collect(root, page)
   local proj = project(root)
+  local variables = read_variables(root)
   local page_dir = pandoc.path.split(pandoc.path.directory(page))
-  local function link_to(file, id)
+  local function from_page(path)
     -- relative to the page's folder: up out of it, then down to the file
-    local target = pandoc.path.split((file:gsub("%.qmd$", ".html")))
+    local target = pandoc.path.split(path)
     local common = 0
     while common < #page_dir and page_dir[common + 1] ~= "." and page_dir[common + 1] == target[common + 1] do
       common = common + 1
@@ -248,20 +423,39 @@ local function collect(root, page)
     local parts = {}
     for i = common + 1, #page_dir do if page_dir[i] ~= "." then parts[#parts + 1] = ".." end end
     for i = common + 1, #target do parts[#parts + 1] = target[i] end
-    return table.concat(parts, "/") .. (id and id ~= "" and ("#" .. id) or "")
+    return table.concat(parts, "/")
+  end
+  local function link_to(file, id)
+    return from_page((file:gsub("%.qmd$", ".html"))) .. (id and id ~= "" and ("#" .. id) or "")
+  end
+  -- A file a chapter names (an image), as the map's page reaches it: the
+  -- chapter writes it relative to its own folder, or from the project's with "/".
+  local function resource(file, src)
+    if src == "" or src:sub(1, 1) == "#" or src:match("^//") or src:match("^%a[%w+.%-]*:") then return src end
+    local path = src:sub(1, 1) == "/" and src:sub(2) or (pandoc.path.directory(file) .. "/" .. src)
+    local parts = {}
+    for part in path:gmatch("[^/]+") do
+      if part == ".." and #parts > 0 and parts[#parts] ~= ".." then parts[#parts] = nil
+      elseif part ~= "." then parts[#parts + 1] = part end
+    end
+    return from_page(table.concat(parts, "/"))
   end
 
   local chapters, nodes, by_id = {}, {}, {}
   local off = {}                          -- id -> { name, url } of an item left off the map
   local headers = {}                      -- id -> { text = "Chapter 3" or the title, url = … }
   local refs_file = nil                   -- the chapter holding the bibliography (its {#refs} div)
-  local number = 0
+  local number, appendices = 0, 0
   for _, entry in ipairs(proj.chapters) do
     local file = entry.file
     local text = read_file(pandoc.path.join({ root, file }))
     if text then
-      text = plain_code_cells(expand_includes(text, root, pandoc.path.directory(file)))
+      text = plain_code_cells(expand_shortcodes(expand_includes(text, root, pandoc.path.directory(file)), variables))
       local doc = pandoc.read(text, "markdown")
+      -- whether this page's cells show their code, unless a cell says otherwise
+      local echo_default = proj.echo
+      if type(doc.meta.execute) == "table" and doc.meta.execute.echo ~= nil then echo_default = doc.meta.execute.echo end
+      if doc.meta.echo ~= nil then echo_default = doc.meta.echo end
       -- A check on the reading itself: every "::: {#id}" in the file should
       -- have come out as a div. If one didn't, something before it was read
       -- differently than Quarto reads it, and items are missing from the map.
@@ -276,8 +470,16 @@ local function collect(root, page)
           .. unread[1] .. " (look just before it for something unusual: an unclosed block, an odd code fence)")
       end
       doc.blocks = doc.blocks:walk({
-        Div = function(div) if instructor_only(div) then return {} end end,
-        Span = function(span) if instructor_only(span) then return {} end end,
+        Div = function(div)
+          if instructor_only(div) then return {} end
+          local shown = shown_on_the_web(div)
+          if shown == false then return {} elseif shown then return div.content end
+        end,
+        Span = function(span)
+          if instructor_only(span) then return {} end
+          local shown = shown_on_the_web(span)
+          if shown == false then return {} elseif shown then return span.content end
+        end,
       })
       local chapter = { file = file, part = entry.part, title = "", titleHtml = "", number = nil,
                         appendix = entry.appendix or nil }
@@ -298,6 +500,181 @@ local function collect(root, page)
         number = number + 1
         chapter.number = number
       end
+      if entry.appendix then appendices = appendices + 1 end
+      -- Labelled display equations: Pandoc leaves "{#eq-…}" as text after the
+      -- formula; it becomes the equation's number, and references to it work
+      -- (see the top of this file). Appendices are lettered, as Quarto letters them.
+      local equations = 0
+      local prefix = entry.appendix and string.char(64 + appendices)
+        or (chapter.number and tostring(chapter.number)) or nil
+      doc.blocks = doc.blocks:walk({
+        traverse = "topdown",
+        Inlines = function(inlines)
+          local i = 1
+          while i <= #inlines do
+            local m = inlines[i]
+            if m.t == "Math" and m.mathtype == "DisplayMath" then
+              local j = i + 1
+              while inlines[j] and (inlines[j].t == "Space" or inlines[j].t == "SoftBreak") do j = j + 1 end
+              local id = inlines[j] and inlines[j].t == "Str" and inlines[j].text:match("^{#(eq%-[%w_%-%.:]+)}$")
+              if id then
+                equations = equations + 1
+                local n = prefix and (prefix .. "." .. equations) or tostring(equations)
+                m.text = m.text .. " \\tag{" .. n .. "}"
+                headers[id] = { text = "Equation " .. n, url = link_to(file, id) }
+                for _ = i + 1, j do inlines:remove(i + 1) end
+              end
+            end
+            i = i + 1
+          end
+          return inlines
+        end,
+      })
+      -- Figures, tables and listings, numbered as Quarto numbers them (each
+      -- kind in order, within the chapter), so that a reference to one reads
+      -- "Figure 3.2"; and cells, as their page shows them (the top of this file).
+      local counts = { fig = 0, tbl = 0, lst = 0 }
+      -- "Figure 3.2" for the label of a figure, table or listing, which is then
+      -- known to references; nil for anything else.
+      local function numbered(id)
+        local kind = id and id:match("^(%a+)%-")
+        if not (kind and FLOATS[kind]) then return nil end
+        counts[kind] = counts[kind] + 1
+        local name = FLOATS[kind] .. " " .. (prefix and (prefix .. "." .. counts[kind]) or tostring(counts[kind]))
+        headers[id] = { text = name, url = link_to(file, id) }
+        return name
+      end
+      -- "Figure 3.2: its caption", as inlines (the name alone if there is no caption).
+      local function captioned(name, text)
+        local line = pandoc.Inlines({})
+        if name then line:insert(pandoc.Str(name)) end
+        if name and text and #text > 0 then line:insert(pandoc.Str(":")); line:insert(pandoc.Space()) end
+        if text then line:extend(text) end
+        return line
+      end
+      -- What only the rendered page has (a cell's figure, a diagram): a line
+      -- naming it ("Figure 3.2", or "Figure" without a label), with a link to
+      -- it in the notes (to the item it is in, without a label) and its
+      -- caption or description, if it has one.
+      local function in_notes(name, text, id)
+        local line = pandoc.Inlines({
+          pandoc.Strong({ pandoc.Str(name) }), pandoc.Space(), pandoc.Str("("),
+          pandoc.Link({ pandoc.Str("in"), pandoc.Space(), pandoc.Str("the"), pandoc.Space(), pandoc.Str("notes") },
+                      id and link_to(file, id) or SELF),
+          pandoc.Str(")"),
+        })
+        if text and #text > 0 then line:insert(pandoc.Str(":")); line:insert(pandoc.Space()); line:extend(text) end
+        return pandoc.Div({ pandoc.Para(line) }, pandoc.Attr("", { "cm-in-notes" }))
+      end
+      local function cell(block)
+        local language = block.classes[1]
+        local options, code = cell_parts(block.text)
+        if options.include == false then return {} end
+        local label = option_string(options.label)
+        local kind = label and label:match("^(%a+)%-")
+        local captions, descriptions = option_list(options["fig-cap"]), option_list(options["fig-alt"])
+        local texts = #captions > 0 and captions or descriptions
+        if language == "mermaid" or language == "dot" then
+          -- A diagram, drawn in the reader's browser (Mermaid) or when the
+          -- page is rendered (Graphviz). Mermaid's source goes along, for
+          -- concept-map.js to draw in place of the line.
+          local figure = kind == "fig" and label or nil
+          local content = { in_notes(numbered(figure) or "Diagram", texts[1], figure) }
+          local attributes = { { "data-diagram", language } }
+          if descriptions[1] then attributes[2] = { "data-alt", plain(descriptions[1]) } end
+          if language == "mermaid" and code:match("%S") then
+            content[2] = pandoc.RawBlock("html", '<pre class="cm-diagram-source" hidden>' .. esc(code) .. "</pre>")
+          end
+          return pandoc.Div(content, pandoc.Attr("", { "cm-diagram" }, attributes))
+        end
+        local out = pandoc.Blocks({})
+        local echo = options.echo
+        if echo == nil then echo = echo_default end
+        if echo ~= false and code:match("%S") then
+          local listing = numbered(option_string(options["lst-label"]))
+          local caption = option_inlines(options["lst-cap"])
+          if listing or caption then
+            out:insert(pandoc.Div({ pandoc.Para(captioned(listing, caption)) }, pandoc.Attr("", { "cm-caption" })))
+          end
+          -- (Sage is highlighted as Python, as Quarto highlights it)
+          out:insert(pandoc.CodeBlock(code, pandoc.Attr("", { language == "sage" and "python" or language })))
+        end
+        if options.eval == false or options.output == false then return out end
+        -- What it draws: a table, figures, or (code hidden, and nothing said) some output
+        local hint = false
+        for key in pairs(options) do
+          if key:match("^fig%-") or key:match("^layout") then hint = true end
+        end
+        local table_caption = option_inlines(options["tbl-cap"])
+        if kind == "tbl" or table_caption then
+          local id = kind == "tbl" and label or nil
+          out:insert(in_notes(numbered(id) or "Table", table_caption, id))
+        elseif #texts > 1 then
+          for i, text in ipairs(texts) do
+            local id = kind == "fig" and (label .. "-" .. i) or nil
+            out:insert(in_notes(numbered(id) or "Figure", text, id))
+          end
+        elseif kind == "fig" or texts[1] or hint then
+          local id = kind == "fig" and label or nil
+          local several = not texts[1] and (options["layout-ncol"] or options["layout-nrow"] or options.layout)
+          out:insert(in_notes(numbered(id) or (several and "Figures" or "Figure"), texts[1], id))
+        elseif echo == false then
+          -- hidden code that draws (Sage, matplotlib) made a figure; anything else, some output
+          local draws = code:match("plot") or code:match("Graphics") or code:match("%f[%w]line%(")
+            or code:match("%f[%w]polygon%(") or code:match("%f[%w]circle%(") or code:match("%f[%w]arrow%(")
+          out:insert(in_notes(draws and "Figure" or "Output", nil, nil))
+        end
+        return out
+      end
+      doc.blocks = doc.blocks:walk({
+        traverse = "topdown",
+        CodeBlock = function(block)
+          if block.classes:includes("cm-cell") then return cell(block), false end
+          -- a listing that isn't a cell: ```{#lst-x .python lst-cap="…"}
+          local caption = block.attributes["lst-cap"]
+          local name = numbered(block.identifier)
+          if name or caption then
+            block.attributes["lst-cap"] = nil
+            return pandoc.Blocks({
+              pandoc.Div({ pandoc.Para(captioned(name, caption and markdown_inlines(caption))) }, pandoc.Attr("", { "cm-caption" })),
+              block,
+            }), false
+          end
+        end,
+        Div = function(div)                 -- ::: {#fig-x} … its caption, last :::
+          local name = numbered(div.identifier)
+          local last = div.content[#div.content]
+          if name and last and last.t == "Para" then
+            last.content = captioned(name, last.content)
+            return div
+          end
+        end,
+        Figure = function(figure)           -- ![its caption](file){#fig-x}, alone in its paragraph
+          local name = numbered(figure.identifier)
+          if name then
+            local first = figure.caption.long[1]
+            if first and first.content then first.content = captioned(name, first.content)
+            else figure.caption.long = pandoc.Blocks({ pandoc.Plain(captioned(name)) }) end
+            return figure
+          end
+        end,
+        Image = function(image)
+          image.src = resource(file, image.src)
+          return image
+        end,
+        Table = function(tbl)               -- : its caption {#tbl-x}
+          local last = tbl.caption.long[#tbl.caption.long]
+          local inlines = last and last.content
+          local tail = inlines and inlines[#inlines]
+          local id = tail and tail.t == "Str" and tail.text:match("^{#(tbl%-[%w_%-%.:]+)}$")
+          if id then
+            inlines:remove(#inlines)
+            while inlines[#inlines] and inlines[#inlines].t == "Space" do inlines:remove(#inlines) end
+            last.content = captioned(numbered(id), inlines)
+            return tbl
+          end
+        end,
+      })
       doc.blocks:walk({
         Header = function(h)
           if h.identifier == "" then return nil end
@@ -322,6 +699,10 @@ local function collect(root, page)
             blocks:remove(1)
           end
           local statement, uses = split_uses(blocks)
+          local here = link_to(file, div.identifier)       -- "in the notes", for what has no place of its own
+          statement = statement:walk({ Link = function(link)
+            if link.target == SELF then link.target = here; return link end
+          end })
           counters[prefix] = (counters[prefix] or 0) + 1   -- counted even if left off, as Quarto counts
           local num = chapter.number and (chapter.number .. "." .. counters[prefix]) or nil
           local name = KINDS[prefix] .. (num and (" " .. num) or "")
@@ -485,10 +866,6 @@ local function collect(root, page)
   return { chapters = chapters, nodes = nodes, edges = edges }
 end
 
-local function esc(s)
-  return (s:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"):gsub('"', "&quot;"))
-end
-
 -- The map as a list, in HTML.
 local function list_html(data)
   local by_id, deps, users = {}, {}, {}
@@ -568,13 +945,13 @@ return {
     -- the viewer (shared with any other map on the page), then the concept map's own part
     quarto.doc.add_html_dependency({
       name = "graph-view",
-      version = "0.18.11",
+      version = "0.18.15",
       scripts = { "graph-view.js" },
       stylesheets = { "graph-view.css" },
     })
     quarto.doc.add_html_dependency({
       name = "concept-map",
-      version = "0.18.11",
+      version = "0.18.15",
       scripts = { "concept-map.js" },
       stylesheets = { "concept-map.css" },
     })

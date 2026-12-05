@@ -645,6 +645,10 @@
     const nodeLayer = svg("g", { class: "cm-nodes" }, layer);
     const labelLayer = tag("div", "cm-labels", stage);
     labelLayer.setAttribute("aria-hidden", "true");          // the nodes carry the names
+    // ...and nothing in it takes the keyboard: MathJax makes each formula it
+    // typesets a tab stop, and until the stops are taken off again (below) a
+    // label's formula was one, inside a layer hidden from screen readers
+    labelLayer.setAttribute("inert", "");
     const card = tag("aside", "cm-card", stage);
     card.hidden = true;
     card.setAttribute("aria-live", "polite");
