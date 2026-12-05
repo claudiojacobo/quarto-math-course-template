@@ -21,8 +21,8 @@ PDFs left in the folder from an earlier build are listed at the end.
 
 A split PDF keeps links to web pages and links within the document; links to
 the rest of the course are dropped (their targets are not in the file). It is
-not tagged, even when the course PDF is: the accessible copy of any document
-is the course PDF itself.
+not tagged, even when the course PDF is (./build.sh --tagged): the accessible
+copy of any document is the course PDF itself.
 
 Options:
     --build instructor|student   the folder's name (default: from the build
@@ -153,6 +153,22 @@ def file_name(title, n):
     return name or f"Document {n}"
 
 
+def untag_links(reader, first, end):
+    """In a tagged PDF every link within the course also points into the PDF's
+    structure tree (a structure destination, /SD, beside the ordinary one).
+    Copying a page copies what its links point to, so one such link brought
+    the whole course's tree along: each document came out the size of the
+    course (24 MB for a four-page homework) and took seconds to write. The
+    split PDFs are not tagged, so the pointer goes and the link keeps its
+    ordinary destination. Only the copy in memory changes, not the course PDF.
+    """
+    for page in reader.pages[first:end]:
+        for annotation in page.get("/Annots") or []:
+            action = annotation.get_object().get("/A")
+            if action is not None:
+                action.get_object().pop("/SD", None)
+
+
 def open_directory(folder):
     try:
         if sys.platform == "darwin":
@@ -187,6 +203,7 @@ def main():
             print(f"⚠️  Another document is titled \"{title}\"; this one is saved as \"{name}.pdf\".")
         taken.add(name.casefold())
         writer = PdfWriter()
+        untag_links(reader, first, end)
         writer.append(reader, pages=(first, end), import_outline=False)
         writer.add_metadata({"/Title": title})
         path = out_dir / f"{name}.pdf"

@@ -56,7 +56,7 @@
   margin: 1em 0;
 }
 .grade-table td {
-  border: 1px solid;
+  border: 1px solid var(--mk-line-strong);
   padding: 0.35em 1em;
   text-align: center;
   vertical-align: middle;
@@ -66,9 +66,11 @@
   font-weight: normal;
   display: block;
 }
-.grade-A { background-color: var(--span-bg-blue); }
-.grade-D { background-color: var(--span-bg-yellow); }
-.grade-F { background-color: var(--span-bg-red); }
-.grade-other { background-color: var(--span-bg-gray); }
+/* Tints of the theme's own colors (its --mk-block-* roles), which change with
+   light and dark mode; the text keeps the page's color. */
+.grade-A { background-color: color-mix(in srgb, var(--mk-block-blue) 20%, transparent); }
+.grade-D { background-color: color-mix(in srgb, var(--mk-block-yellow) 20%, transparent); }
+.grade-F { background-color: color-mix(in srgb, var(--mk-block-red) 20%, transparent); }
+.grade-other { background-color: color-mix(in srgb, var(--mk-block-gray) 8%, transparent); }
 </style>
 :::
