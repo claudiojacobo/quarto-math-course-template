@@ -15,7 +15,7 @@
 \midrule
 \multicolumn{2}{c}{\cellcolor{lightgray} \textbf{D} [60\%, 67\%)} & \textbf{D+} [67\%, 70\%) \\
 \midrule
-\multicolumn{3}{c}{\textbf{F} [0, 59\%)} \\
+\multicolumn{3}{c}{\textbf{F} [0\%, 60\%)} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -44,7 +44,7 @@
       <td class="grade-other">D+<br><span class="range">[67%, 70%)</span></td>
     </tr>
     <tr>
-      <td class="grade-F" colspan="3">F<br><span class="range">[0%, 59%]</span></td>
+      <td class="grade-F" colspan="3">F<br><span class="range">[0%, 60%)</span></td>
     </tr>
   </tbody>
 </table>

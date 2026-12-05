@@ -31,7 +31,7 @@ body-classes: hide-appendix
 ::: {.block-header}
 Talk to me!
 :::
-I have worked to design a course that challenges the ways we think and allows us to grow together. If you need help, or even if you just have suggestions or thoughts, please come to my office! I promise to treat your problems with respect and to keep any sensitive conversations as confident as I can, but note that (under [Title IX](https://www.carleton.edu/sexual-misconduct/get-help/reporting-2/required-reporting/)) I am a mandatory reporter of sexual misconduct.
+I have worked to design a course that challenges the ways we think and allows us to grow together. If you need help, or even if you just have suggestions or thoughts, please come to my office! I promise to treat your problems with respect and to keep any sensitive conversations as confidential as I can, but note that (under [Title IX](https://www.carleton.edu/sexual-misconduct/get-help/reporting-2/required-reporting/)) I am a mandatory reporter of sexual misconduct.
 ::::
 
 {{< pagebreak >}}
@@ -93,7 +93,7 @@ I understand the increasing ubiquity of these technologies, but I discourage the
 ::: {.block-header}
 Usage of LLMs
 :::
-In general, I view "generational use" of LLMs as inappropriate for this class, while "assistive use" can be appropriate. You may not ask an LLM to solve a problem for you or ask questions of such a system that you would not ask of a classmate or me. I do not authorize the sharing of my course materials with AI platforms. Moreover, I ask you to only turn to LLMs towards understanding a homework problem (*never* on exams or course projects) after working with classmates and me. Transcription software is not allowed in class except with explicit permission via accommodation request.
+In general, I view "generative use" of LLMs as inappropriate for this class, while "assistive use" can be appropriate. You may not ask an LLM to solve a problem for you or ask questions of such a system that you would not ask of a classmate or me. I do not authorize the sharing of my course materials with AI platforms. Moreover, I ask you to only turn to LLMs towards understanding a homework problem (*never* on exams or course projects) after working with classmates and me. Transcription software is not allowed in class except with explicit permission via accommodation request.
 ::::
 
 {{< pagebreak >}}
@@ -112,7 +112,7 @@ The [Office of Accessibility Resources](https://www.carleton.edu/accessibility-r
 
 ### Personal electronics
 
-There are no restrictions on phones, tablets, laptops, or other electronic equipment in the classroom, provided that said equipment is being used respectively and non-disruptively. Please silence your devices and be mindful of others, especially in discussions or other collaborative contexts.
+There are no restrictions on phones, tablets, laptops, or other electronic equipment in the classroom, provided that said equipment is being used respectfully and non-disruptively. Please silence your devices and be mindful of others, especially in discussions or other collaborative contexts.
 
 ### Title IX
 
