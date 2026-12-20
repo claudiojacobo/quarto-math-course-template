@@ -128,6 +128,28 @@ is the ordinary environment, printed in full: wrap it in
 
 Project-level tooling (`build.sh`, profiles, splitting the PDF) stays in the course template, since it depends on the course's folder layout.
 
+## One document at a time
+
+A course is a book, so its PDF is the whole book: a change to one homework means building all of it. The `single` profile builds one document as its own PDF instead, in a few seconds. It needs one small file in the project, `_quarto-single.yml`:
+
+```yaml
+project:
+  type: default
+  output-dir: _single
+```
+
+and then, for a homework, an exam, the syllabus or a chapter:
+
+```bash
+quarto render homework/hw-3.qmd --to mathkit-pdf --profile single
+```
+
+Add other profiles after it (`--profile single,instructor`, `--profile single,tagged`): content for the instructor appears only with the instructor's, and with the tagged profile the PDF is tagged, which a PDF cut out of the book's is not.
+
+The document keeps its title, its page numbers from 1 and its exercises' numbers (`auto-numbering.lua`). The PDF's own title (in its properties, and required of a tagged PDF) is the document's first heading and the course's name, "Homework 3, Math 401", unless the document sets a `title`. On its own it couldn't resolve a reference into another file; `single-refs.lua` writes those itself, with the number the item has in the book's PDF ("Theorem 2.5", "Remark 2.6", "Exercise 3.1", "Equation 4.2", "Section 1.3"; a heading below the second level has no number, and is named for the section it is in), linked to the item on the website when the book has a `site-url`. It counts from the other files' sources as Quarto counts, leaving out content for another format or profile. Two things it leaves to Quarto, which warns about them: references to figures, tables and equations in a document that has no chapter number (a homework), and anything it can't find.
+
+The numbers are right as long as the sources are: an item added to a chapter since the book was last built changes the numbers here at once, and in the book at its next build.
+
 ## Book numbering: chapter 0, parts without numbers
 
 Quarto numbers a book's chapters from 1. For a chapter 0 before chapter 1, leave it unnumbered and mark it as the zeroth:
@@ -160,7 +182,7 @@ Let $\star$ be an associative binary operation …
 :::
 ```
 
-As @-references they autocomplete in VS Code and Quarto warns about typos; `uses.lua` removes the line from the page and the PDF. Nothing is inferred from proofs, so a forward reference in a proof makes no arrow. The map assumes there are no circular dependencies, and warns if it finds one. Arrows implied by others aren't drawn (if C uses A and B, and B uses A, then A → C is left out), but an item's card lists everything it uses.
+As @-references they autocomplete in VS Code and Quarto warns about typos; `uses.lua` removes the line from the page and the PDF. Nothing is inferred from proofs, so a forward reference in a proof makes no arrow. The map assumes there are no circular dependencies, and warns if it finds one. Arrows implied by others aren't drawn (if C uses A and B, and B uses A, then A → C is left out), but an item's card lists everything it uses, and while an item is hovered or selected, its own arrows that were left out are drawn, dashed.
 
 The map reads the chapter files themselves (`{{< include >}}` lines expanded), not Quarto's output, so it resolves the references in statements on its own: another item becomes a chip (a link, in the List view); a chapter or section becomes a link with its title; a citation such as `[@DF2004, Prop. 1.1]` becomes "Dummit & Foote, Prop. 1.1", linked to the references page, using the project's `bibliography`. Numbers follow Quarto's (per kind, within the chapter; a chapter titled in YAML counts too). A labelled display equation (`$$ … $$ {#eq-…}`) carries its number, as Quarto numbers it ("(6.1)"), and a reference to one reads "Equation 6.1", linked into the notes. Content for another format is left out, and content for the web kept, as on a web page: a diagram written twice, `\begin{CD}` (amscd, which MathJax draws) in `.content-visible when-format="html"` and tikz-cd in `when-format="pdf"`, shows once, as CD.
 
@@ -438,6 +460,7 @@ concept-map.lua .js .css   the {{< concept-map >}} shortcode, on the map viewer 
 deck.lua              {{< deck slides/x.qmd >}}: a deck shown in a page; {{< decks slides >}}: a list of them (Slides)
 uses.lua web-only.lua      drop {.uses} lines; keep {.web-only} chapters out of the PDF
 chapter-zero.lua chapter-zero-refs.lua   a {.chapter-zero} chapter numbered 0, and references to it (above)
+single-refs.lua       one document built alone (the `single` profile): its references into the rest of the book
 unnumbered-parts.lua  unnumbered-parts: [...] → those parts without a number in the PDF (above)
 packages.tex          LaTeX packages for PDF, loaded before macros.tex
 images.tex            PDF images fit a 4:3 box as wide as their column

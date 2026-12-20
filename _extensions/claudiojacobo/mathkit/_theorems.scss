@@ -2,8 +2,8 @@
 /*-- scss:rules --*/
 
 /* --- Quarto Math Title Fixes --- */
-.definition-title, .theorem-title, .proposition-title, 
-.lemma-title, .corollary-title, .question-title, 
+.definition-title, .theorem-title, .proposition-title,
+.lemma-title, .corollary-title, .question-title,
 .counter-example-title, .proof-title, .exercise-title, .remark-title {
   color: var(--theme-ink);
   font-weight: 700;
@@ -25,13 +25,13 @@
 .counter-example { @extend .custom-block-base; --theme-color: var(--mk-env-counter-example); }
 
 /* --- Proof Environment & Tombstones --- */
-.proof { 
-  @extend .custom-block-base; 
+.proof {
+  @extend .custom-block-base;
   --theme-color: var(--mk-env-proof);
- 
-  --mk-block-alpha: 8%; 
-  display: flow-root; 
-  
+
+  --mk-block-alpha: 8%;
+  display: flow-root;
+
   /* Apply the tombstone ONLY if it is not a remark AND not a solution */
   &:not(.remark):not(.solution)::after {
     content: var(--tombstone-icon, "\F584"); /* Default Square */
@@ -44,12 +44,12 @@
   }
 }
 
-/* Because Quarto gives remarks and solutions the .proof class, we need a 
+/* Because Quarto gives remarks and solutions the .proof class, we need a
    higher specificity selector to successfully override the color! */
 
 .proof.remark {
   --theme-color: var(--mk-env-remark);
- 
+
 }
 .proof.solution {
   --theme-color: var(--mk-env-solution);
@@ -70,6 +70,10 @@
 .proof.surprise { --tombstone-icon: "\F7AC"; } /* bi-emoji-surprise */
 .proof.tear     { --tombstone-icon: "\F7B2"; } /* bi-emoji-tear */
 .proof.rocket   { --tombstone-icon: "\F845"; } /* bi-rocket-takeoff */
+.proof.silly    { --tombstone-icon: "\F321"; } /* bi-emoji-laughing */
+.proof.fancy    { --tombstone-icon: "\F343"; } /* bi-eyeglasses */
+.proof.wow      { --tombstone-icon: "\F31F"; } /* bi-emoji-heart-eyes */
+.proof.halo     { --tombstone-icon: "\F589"; } /* bi-stars */
 
 /* --- Solutions and remarks that open when asked for (collapse-solutions.lua) ---
    `::: {.solution collapse="true"}` is a <details class="proof solution">

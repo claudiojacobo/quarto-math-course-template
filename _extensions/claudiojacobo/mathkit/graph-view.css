@@ -34,6 +34,7 @@
 .cm-full svg { display: block; margin: 0.15rem auto; fill: none; stroke: currentColor; stroke-width: 1.6; }
 .graph-view.is-list .cm-map-only { display: none; }
 .cm-legend-item { display: inline-flex; align-items: center; gap: 0.3rem; }
+.cm-legend-item[hidden] { display: none; }
 .cm-buttons { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .cm-select { padding: 0.15rem 0.3rem; }
 .cm-toggle { margin-right: 0.5rem; cursor: pointer; }
@@ -73,6 +74,8 @@ html.graph-view-js .graph-view:empty ~ .cm-list { display: none; }
 .cm-arrowhead { fill: var(--cm-edge); }
 .cm-arrowhead.is-lit { fill: var(--cm-accent); }
 .cm-edge.is-lit { stroke: var(--cm-accent); stroke-width: calc(2.2px * var(--cm-s, 1)); }
+/* an arrow left out as implied, drawn while one end is hovered or in focus */
+.cm-edge.is-implied { stroke-dasharray: calc(5px * var(--cm-s, 1)) calc(3.5px * var(--cm-s, 1)); }
 
 /* labels: HTML over the drawing, placed by the script */
 .cm-labels {

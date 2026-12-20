@@ -1,6 +1,6 @@
 title: mathkit
 author: Claudio Gómez-Gonzáles
-version: 0.18.15
+version: 0.19.3
 quarto-required: ">=1.8.0"
 contributes:
   shortcodes:
@@ -28,6 +28,9 @@ contributes:
           at: post-render
         # Book numbering (see "Book numbering" in the mathkit README):
         - path: chapter-zero-refs.lua   # references to a {.chapter-zero} chapter, before Quarto resolves them
+          at: pre-quarto
+        # One document as its own PDF (the `single` profile; "One document at a time" in the mathkit README):
+        - path: single-refs.lua         # its references into the rest of the book, numbered as the book numbers them
           at: pre-quarto
         - path: collapse-solutions.lua  # {.solution collapse="true"}, and remarks → <details> on web pages
           at: post-render

@@ -110,9 +110,11 @@
 \providecommand{\Fourier}{\mathscr{F}}
 
 % algebraic geometry
-\providecommand{\Disc}[1]{\mathrm{disc}({#1})}
-\providecommand{\Res}[2]{\mathrm{Res}({#1}, {#2})}
+% the variable eliminated is optional: \Disc[x]{f}, \Res[x]{f}{g}; \Disc{f}, \Res{f}{g} as before
+\providecommand{\Disc}[2][]{\mathrm{disc}_{#1}({#2})}
+\providecommand{\Res}[3][]{\mathrm{Res}_{#1}({#2}, {#3})}
 \providecommand{\Gal}[1]{\mathrm{Gal}(#1)}
+\providecommand{\Mon}[1]{\mathrm{Mon}(#1)}
 \providecommand{\RationalTo}{\dashrightarrow}
 \providecommand{\Blowup}[2]{\mathrm{Bl}_{#1}({#2})}
 \providecommand{\Grassmannian}[2]{\mathrm{Gr}_{#1}({#2})}

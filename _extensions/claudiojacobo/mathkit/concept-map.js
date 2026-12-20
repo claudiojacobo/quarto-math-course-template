@@ -29,7 +29,10 @@
 
    Arrows implied by others aren't drawn: if C uses A and B, and B already
    uses A (directly or not), the arrow A → C is left out. The card still lists
-   everything an item uses.
+   everything an item uses, and while an item is hovered or selected, its own
+   arrows that were left out are drawn, dashed.
+
+   The legend shows examples and exercises only while they're on the map.
 
    Search: the items that match (name, title, label or statement; every
    word) stay lit. Hover an item: it and its direct neighbours stay lit; the
@@ -167,6 +170,11 @@
     let outline = on("outline", "true");
     let showExamples = on("examples", "true"), showExercises = on("exercises", "true");
     let exBox = null, exrBox = null;
+    const legendItems = {};                         // the legend's entry for each kind
+    const syncLegend = () => {
+      if (legendItems.exm) legendItems.exm.hidden = !showExamples;
+      if (legendItems.exr) legendItems.exr.hidden = !showExercises;
+    };
     // Sizes and arrows, from the shortcode (see concept-map.lua): each kind's
     // size is a factor on the usual one (which grows with how much uses it);
     // edge-width is the arrows' width in pixels.
@@ -350,11 +358,12 @@
       legend: el => {
         for (const kind of KIND_ORDER) {
           if (!nodes.some(n => n.kind === kind)) continue;
-          const item = tag("span", "cm-legend-item", el);
+          const item = legendItems[kind] = tag("span", "cm-legend-item", el);
           const icon = svg("svg", { width: 18, height: 18, viewBox: "-9 -9 18 18", "aria-hidden": "true" }, item);
           svg("path", { d: shape(kind, 5.5), class: `cm-shape cm-${kind}` }, icon);
           item.appendChild(document.createTextNode(KIND_PLURAL[kind]));
         }
+        syncLegend();
       },
       controls: view => {
         const olToggle = tag("label", "cm-toggle cm-map-only");
@@ -366,13 +375,13 @@
         exBox = tag("input", null, exToggle);
         exBox.type = "checkbox"; exBox.name = "cm-examples"; exBox.checked = showExamples;
         exToggle.appendChild(document.createTextNode(" Examples"));
-        exBox.addEventListener("change", () => { showExamples = exBox.checked; store.set("examples", String(showExamples)); view.refilter(); });
+        exBox.addEventListener("change", () => { showExamples = exBox.checked; syncLegend(); store.set("examples", String(showExamples)); view.refilter(); });
         if (!hasExercises) return [olToggle, exToggle];
         const exrToggle = tag("label", "cm-toggle");
         exrBox = tag("input", null, exrToggle);
         exrBox.type = "checkbox"; exrBox.name = "cm-exercises"; exrBox.checked = showExercises;
         exrToggle.appendChild(document.createTextNode(" Exercises"));
-        exrBox.addEventListener("change", () => { showExercises = exrBox.checked; store.set("exercises", String(showExercises)); view.refilter(); });
+        exrBox.addEventListener("change", () => { showExercises = exrBox.checked; syncLegend(); store.set("exercises", String(showExercises)); view.refilter(); });
         return [olToggle, exToggle, exrToggle];
       },
       // chapter titles (HTML, over the drawing) and outlines (SVG, under the arrows)

@@ -4,7 +4,7 @@
     loader: {load: ['[tex]/mathtools', '[tex]/colortbl']},
     tex: {
       packages: {'[+]': ['mathtools', 'colortbl']},
-      // 112 macros, shared with the PDF preamble via macros.tex,
+      // 113 macros, shared with the PDF preamble via macros.tex,
       // then the project's own (macros.tex at its root; project-macros.lua)
       macros: Object.assign({
   "SuchThat": "\\operatorname{s.t.}",
@@ -166,15 +166,21 @@
   ],
   "Fourier": "\\mathscr{F}",
   "Disc": [
-    "\\mathrm{disc}({#1})",
-    1
+    "\\mathrm{disc}_{#1}({#2})",
+    2,
+    ""
   ],
   "Res": [
-    "\\mathrm{Res}({#1}, {#2})",
-    2
+    "\\mathrm{Res}_{#1}({#2}, {#3})",
+    3,
+    ""
   ],
   "Gal": [
     "\\mathrm{Gal}(#1)",
+    1
+  ],
+  "Mon": [
+    "\\mathrm{Mon}(#1)",
     1
   ],
   "RationalTo": "\\dashrightarrow",

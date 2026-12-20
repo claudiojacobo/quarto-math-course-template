@@ -41,7 +41,8 @@
    • What's shown changes (refilter): nodes coming into view start beside
      those they're connected to; the map makes room, out of sight, then
      glides there, the view with it, as it does to a new layout.
-   • Optional: arrows implied by longer paths left out (hideImplied); a
+   • Optional: arrows implied by longer paths left out (hideImplied: drawn,
+     dashed, only while one end is hovered or in focus and the other lit); a
      second selection to compare with the focus (compare: shift-click); a
      whole connected piece dragged at once (dragPieces: shift-drag); labels
      shown only when the adapter says (showLabel).
@@ -335,6 +336,8 @@
     // other shown nodes already implies it.
     let active = nodes.slice();
     let activeEdges = edges.slice();
+    let shownNodes = new Set(nodes), drawnEdges = new Set(edges);
+    let implied = [];                               // arrows left out, drawn for now (dashed): see highlight()
     let keyed = active.filter(n => !passive(n));    // the keyboard's order: active, not passive
     const rested = new Map();                       // layout.cache: where such a layout came to rest ([x, y] for each shown node)
     function applyFilter() {
@@ -356,9 +359,12 @@
       }
       for (const n of nodes) n.deg = 0;
       for (const e of activeEdges) { e.source.deg++; e.target.deg++; }
-      const drawn = new Set(activeEdges);
+      const drawn = drawnEdges = new Set(activeEdges);
+      shownNodes = on;
       for (const n of nodes) n.g.style.display = n.el.style.display = on.has(n) ? "" : "none";
       for (const e of edges) e.line.style.display = drawn.has(e) ? "" : "none";
+      for (const e of implied) e.line.classList.remove("is-implied");
+      implied = [];                                 // highlight() draws them again if they're still wanted
       keyed = active.filter(n => !passive(n));
       if (!on.has(tabStop)) setTabStop(keyed[0]);
     }
@@ -797,7 +803,7 @@
     const px = v => v.toFixed(1) + "px";
     function draw() {
       const sz = sizes(), { z, s } = sz;
-      for (const e of activeEdges) {
+      for (const e of implied.length ? activeEdges.concat(implied) : activeEdges) {
         const p = e.source, q = e.target;
         const dx = q.x - p.x, dy = q.y - p.y, l = Math.sqrt(dx * dx + dy * dy) || 1;
         const a = (p.r + 2) * s / l, b = (e.arrow ? q.r * 1.3 + 3 : q.r + 1) * s / l;
@@ -880,6 +886,20 @@
           if (spec.compare) el.classList.toggle("is-compare", !!(hl & 8));
         }
       }
+      // An arrow left out as implied (hideImplied) is drawn, dashed, while one
+      // of its ends is hovered or in focus and the other is lit. Every lit
+      // item is then joined to that one by what it cites or is cited by
+      // directly: the longer path that stood in for the arrow may run through
+      // items that aren't lit.
+      const center = lit && spec.hideImplied ? focus || hover : null;
+      const want = !center ? [] : edges.filter(e => (e.source === center || e.target === center) &&
+        !drawnEdges.has(e) && shownNodes.has(e.source) && shownNodes.has(e.target) && lit.has(e.source) && lit.has(e.target));
+      if (want.length || implied.length) {
+        const keep = new Set(want);
+        for (const e of implied) if (!keep.has(e)) { e.line.style.display = "none"; e.line.classList.remove("is-implied"); }
+        for (const e of want) { e.line.style.display = ""; e.line.classList.add("is-implied"); }
+        implied = want;
+      }
       for (const e of edges) {
         const on = !!lit && lit.has(e.source) && lit.has(e.target);
         if (on === e.lit) continue;
@@ -889,7 +909,7 @@
       }
       if (spec.onHighlight) spec.onHighlight(view, lit);
       showCard(hover || focus || current);
-      if (spec.showLabel || spec.declutter) draw();      // which labels show depends on what's lit
+      if (spec.showLabel || spec.declutter || implied.length) draw();   // which labels show depends on what's lit; implied arrows need placing
     }
     let shownInCard = null, cardFor = null;
     function showCard(n) {
