@@ -2,6 +2,7 @@
 _site/
 _instructor/
 _accessible/
+_single/
 .quarto/
 _freeze/
 

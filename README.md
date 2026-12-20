@@ -1,28 +1,39 @@
 # Quarto Math Course Template
 
-A whole math course (lecture notes, homework, exams, handouts, syllabus) written once, as one [Quarto](https://quarto.org) book, and built into **a website and PDFs** from the same files. For a course built from it, see [Math 362](https://math362.cjgg.me/syllabus/main.html) at Carleton College and its [PDF](https://math362.cjgg.me/Math-362.pdf).
+A whole math course (lecture notes, homework, exams, handouts, syllabus) written once, as one [Quarto](https://quarto.org) book, and built into **a website and PDFs** from the same files. For courses built from it, see [Math 362](https://math362.cjgg.me/syllabus/main.html) ([here is the full course as a PDF](https://math362.cjgg.me/Math-362.pdf)) and [Math 120](https://math120.cjgg.me/syllabus/main.html) at Carleton College.
 
-The formatting machinery lives in the [mathkit extension](https://github.com/claudiojacobo/quarto-extensions/tree/main/mathkit/_extensions/mathkit), included in this repository under `_extensions/`, so this template holds only your course.
+The formatting machinery lives in the [mathkit extension](https://github.com/claudiojacobo/quarto-extensions/tree/main/mathkit/_extensions/mathkit), included in this repository under `_extensions/`. If you aren't interested in learning the details of this template and prefer to automate its usage with the help of an AI Assistant, you can read the [Quick start guide](#quick-start) and point the models at the `AGENTS.md` file.
 
-## What you get
+## Why Quarto?
 
-+ **One source, two formats.** A website (light and dark mode) and a PDF of the whole course, with cross-references between everything: a homework problem can cite a theorem in the notes.
-+ **Student and instructor versions.** Solutions, exams and other private material appear only in the instructor build.
-+ **One PDF per document.** `build.sh` splits the course PDF into a PDF for each homework, exam, handout and the syllabus.
-+ **Exams that add themselves up.** Questions and parts carry points; the grade table and totals are generated.
-+ **Shared math macros** for the web and the PDF, plus your own in `macros.tex`.
+This template is designed to offer the following benefits:
+
++ **One source, two formats.** A website (light and dark mode) and a PDF of the whole course, with cross-references between *everything*: a homework problem can cite a theorem in the notes.
++ **Student and instructor versions**. Solutions, exams and other sensitive materials appear only in the instructor build.
++ **One PDF per document**. `./build.sh --single homework/hw-1.qmd` builds a homework, exam, handout or the syllabus as its own PDF without building the rest of the course: tagged for screen readers if you ask (`--tagged`), and with its references to the rest of the course still numbered.
++ **Exams that add themselves up**! Questions and parts carry points; the grade table and totals are generated.
++ **Shared math macros** designed for the web and the PDF, plus your own in `macros.tex`.
 + **Blocks and theorem environments** that look alike on the web and on paper.
-+ **Accessibility.** Colors checked against WCAG AA, an [axe-core](https://github.com/dequelabs/axe-core) audit of the website, and an optional tagged PDF (PDF/UA-2) with MathML for screen readers.
-+ **Copyable math.** Selecting rendered math on the website copies its LaTeX source.
++ **Accessibility**: Colors checked against WCAG AA, an [axe-core](https://github.com/dequelabs/axe-core) audit of the website, and an optional tagged PDF (PDF/UA-2) with MathML for screen readers.
++ **Copyable math** (thanks, Charlie!): Selecting rendered math on the website copies its LaTeX source.
 + **Slides** for lectures (reveal.js), with the same macros, blocks and theorems, built with the website and shown in its pages if you like.
+
+## Ways to use this template
+
+The sample is a full course, but is designed for modularity---keep what you need and delete the rest! Remember: A page that isn't listed in `_quarto.yml` isn't built. Here are some approaches you can take:
+
++ **A full course**. Notes as the book's chapters; homework, practice exams and the syllabus as its appendices; a public website for students and an instructor's build with the solutions and exams. This is the sample as it comes.
++ **Assignments and exams** (no notes). If your notes live elsewhere (or there are none), the book's only chapter can be the preface, with the homework, exams and syllabus as appendices. Remove `concepts.qmd` from `_quarto.yml`: the concept map draws from the notes, and nothing else needs it. `./build.sh --single homework/hw-1.qmd` still makes each document's PDF, tagged for accessibility if desired (`--tagged`).
++ **Notes, just for you**! Nothing is public unless you run `quarto publish`, or otherwise share the rendered materials. You can keep instructor's notes as the book, built only with `./build.sh --preview` and `./build.sh` (these would be only local, on your computer), and never make a website for anyone else. You should remove `site-url` from `_quarto.yml`, so that a document built alone names what it cites ("Proposition 2.1") without linking to a site that doesn't exist.
++ **PDFs only.** The website is optional in the same way: `./build.sh` and `./build.sh --single path/to/file` make the course PDF and each document's PDF, and the preview is then just where you read your work as you write.
 
 ## Quick start
 
-### 1. Make your copy
+### Make your copy
 
-Click **Use this template** on GitHub and create a new repository. **Make it private if it will hold exams or solutions**: anything in a public repository is public, even if the website doesn't show it. Then clone your new repository, that is, copy it to your computer: with `git clone` in a terminal, with your editor's *Clone Repository* command (Positron and VS Code have one), or with [GitHub Desktop](https://desktop.github.com).
+Click **Use this template** on GitHub and create a new repository. **Make it private, especially if it will hold exams or solutions**! Remember that anything in a public repository is public, even if the website doesn't show it. Then clone your new repository, i.e., copy it to your computer with `git clone` in a terminal, with your editor's *Clone Repository* command (e.g., VS Code), or with [GitHub Desktop](https://desktop.github.com).
 
-### 2. Install the tools
+### Install the tools
 
 You need:
 
@@ -30,9 +41,9 @@ You need:
 + A TeX distribution with LuaLaTeX: [TeX Live](https://tug.org/texlive/) 2025 or newer (on macOS, MacTeX, a download of several gigabytes), which includes every package the PDF uses.
 + Python 3 (`build.sh` makes its own virtual environment and installs two small packages into it). On Debian or Ubuntu, also `python3-venv`.
 + A terminal with Bash: macOS and Linux have one.
-+ Only if your PDF will have diagrams (mermaid): Google Chrome or Microsoft Edge, which Quarto uses to draw them. With neither installed, run `quarto install chrome-headless-shell` once. The sample course has no diagrams.
++ If your PDF will have mermaid diagrams: Google Chrome or Microsoft Edge, which Quarto uses to draw them. If neither is installed, run `quarto install chrome-headless-shell`.
 
-On a Mac with [Homebrew](https://brew.sh):
+This is very easy on a Mac with [Homebrew](https://brew.sh). Simply run:
 
 ```bash
 brew install --cask quarto
@@ -41,44 +52,53 @@ brew install python
 ```
 
 #### Where this is tested
-This project was developed on macOS, using MacTeX and VS Code. Linux should work the same way. Windows, through WSL, and Quarto's TinyTeX in place of TeX Live are untested; if you try either, reports and fixes are welcome (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+This project was developed on macOS using VS Code. Linux should work the same way. Windows, through WSL, and Quarto's TinyTeX in place of TeX Live are untested; if you try either, reports and fixes are welcome (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
-### 3. Build it
+### Build it
 
-Open the repository's folder in an editor that opens whole folders and has a terminal built in, such as [Positron](https://positron.posit.co) or [VS Code](https://code.visualstudio.com) with its [Quarto extension](https://marketplace.visualstudio.com/items?itemName=quarto.quarto) (*File → Open Folder…*, then *Terminal → New Terminal*). Then, in that terminal, the website:
+Open the repository's folder in an editor that opens whole folders and has a terminal built in, such as [VS Code](https://code.visualstudio.com) with its [Quarto extension](https://marketplace.visualstudio.com/items?itemName=quarto.quarto) (*File → Open Folder…*, then *Terminal → New Terminal*) or [Positron](https://positron.posit.co). Then, in that terminal, render and spin up the website:
 
 ```bash
 ./build.sh --preview
 ```
 
-The course opens in your browser, and every edit you save shows up there. The preview keeps running until you stop it with Ctrl+C in the terminal; stop it before the next command. Then the PDF:
+The course opens in your browser, and every edit you save shows up there. The preview keeps running until you stop it with Ctrl+C in the terminal. After you've explored, stop the preview and render the PDF:
 
 ```bash
 ./build.sh
 ```
 
-The first PDF build takes a while (LaTeX caches fonts on first use). The course PDF lands in `_instructor/`, and one PDF per homework, exam, handout and the syllabus in `Exports/instructor/`, which opens when the build finishes. If both work, your setup is complete. The sample course's front page (`index.qmd`) walks through the day-to-day routine.
+The first PDF build takes a while (LaTeX caches fonts on first use). The course PDF lands in `_instructor/`. 
+
+Lastly, prepare one document as its own PDF, which is what you will hand out or upload:
+
+```bash
+./build.sh --single homework/hw-1.qmd
+```
+
+After a few seconds, this will drop `hw-1.pdf` in `_single/instructor/homework/`. If all three work, your setup is complete. The sample course's front page (`index.qmd`) walks through the day-to-day routine.
 
 ## Make it yours
 
-Change these, in roughly this order:
+Change these, in roughly the order listed:
 
 | File | What to change |
 | --- | --- |
-| `_variables.yml` | Course name, subject and number (`Math`, `401`), term, your name and email (placeholders until you change them), office hours, links, textbook, and your institution (its name and handbook, for the exams' honor pledge). The syllabus and exam headers, the preface and the slides' title slides read these. Also `exports-directory`, where split PDFs go. |
-| `_quarto.yml` | `book:` title, subtitle, course url, author, page footer, and the list of chapters (notes) and appendices (homework, practice exams, syllabus) that **students** see. |
-| `_quarto-instructor.yml` | Documents only the **instructor** build includes (exams, handouts, the slides and their list). |
-| `syllabus/` | Your policies (`main.qmd`: the sample's are one college's), schedule (`_course-schedule.qmd`) and grading (`_grades-table.qmd`). `_syllabus-header.qmd` lays out the course basics from `_variables.yml`. |
-| `exams/_exam-header.qmd` | The instructions and honor pledge on every exam: one college's wording, to make yours. |
-| `index.qmd` | The website's front page. |
+| `_variables.yml` | Fill in the course name, subject and number (`Math`, `401`), term, your name and email, office hours, links, textbook, and your institution (its name and handbook, for the exams' honor pledge). The syllabus and exam headers, the preface and the slides' title slides read these. You can also change exports-directory, where a whole-course PDF build puts the PDFs it splits out. Splitting is the older way to get one PDF per document; --single is now preferred. |
+| `_quarto.yml` | The `book` entry is a sort of table of contents. It's where we fill in the title, subtitle, course url, author, page footer, and the list of chapters (notes) and appendices (homework, practice exams, syllabus). This document tracks the public version of the book, i.e., the version that **students** see. |
+| `_quarto-instructor.yml` | This is where we track supplementary documents only the **instructor** build includes (exams, handouts, the slides and their list). |
+| `syllabus/` | Your policies (`main.qmd`), schedule (`_course-schedule.qmd`) and grading (`_grades-table.qmd`). Note that `_syllabus-header.qmd` lays out the course basics from `_variables.yml`. |
+| `exams/_exam-header.qmd` | The instructions and honor pledge, included on every exam. |
+| `index.qmd` | If you decide to post the course as a website, this is its front page. |
 | `macros.tex` | Your own math macros (you can delete the sample `\Hsq`). |
 | `references.bib` | Your references (cite them with `@key`). |
-| `favicon.ico`, `robots.txt` | Your icon; which crawlers may read the site. By default it asks the AI companies' crawlers it names to stay out (robots.txt is a request, not a lock); its comments say which is which. |
-| `styles.css` | Your own CSS on top of mathkit's theme (it holds one example: a darker link color, for better contrast). |
+| `favicon.ico` (optional) | This is the little icon that shows up in the website tab. |
+| `robots.txt` (optional) | This determines which (good-faith) crawlers may read the site. By default it asks the AI companies' crawlers it names to stay out (robots.txt is a request, not a lock); its comments say which is which. |
+| `styles.css` (advanced) | Your own CSS on top of mathkit's theme (it holds one example: a darker link color, for better contrast). |
 
-### Details that live in two places.
+### Details that live in two places
 
-Quarto reads the book's settings in `_quarto.yml` as they are written, without `_variables.yml`, so a few details are in both files. When you change one, change the other:
+This template strives for single sources of truth---you should only need to write things down *once*, so changing details does not require tracking down all the places they are used. Unfortunately, Quarto reads the book's settings in `_quarto.yml` as they are written, without `_variables.yml`, so a few details are tracked in two places. **When you change one, be sure to change the other:**
 
 | Detail | In `_quarto.yml` | In `_variables.yml` |
 | --- | --- | --- |
@@ -86,12 +106,12 @@ Quarto reads the book's settings in `_quarto.yml` as they are written, without `
 | Your name | `book:` `author`, `page-footer` | `instructor:` `name` |
 | The website's address | `book:` `site-url` | `materials:` `notes-url` |
 
-Gradually replace the sample content in `notes/`, `homework/`, `exams/`, `handouts/` and `slides/` with your own material, making sure to update `_quarto.yml` and `_quarto-instructor.yml` along the way. Keep the files whose names start with `_` (`_homework-header.qmd`, `_exam-header.qmd`, …), and read them: they are shared headers that other pages include, and what they print is yours to word.
+Gradually replace the sample content in `notes/`, `homework/`, `exams/`, `handouts/` and `slides/` with your own material, making sure to update `_quarto.yml` and `_quarto-instructor.yml` along the way. Keep the files whose names start with an underscore (`_homework-header.qmd`, `_exam-header.qmd`, …), and read them to figure out what they do!---they are shared headers which other pages include, and you should edit them to reflect your course.
 
 ## Writing course materials
 
-#### Notes
-Each chapter is a `.qmd` file in `notes/`, listed under `chapters:` in `_quarto.yml`. A page that isn't listed there (or, for instructor-only documents, in `_quarto-instructor.yml`) isn't built at all, with no warning. Theorems, definitions and so on use Quarto's syntax, and can be cited anywhere in the course:
+### Notes
+Each chapter is a `.qmd` file in `notes/`, listed under `chapters:` in `_quarto.yml`. **A page that isn't listed there (or, for instructor-only documents, in `_quarto-instructor.yml`) isn't built at all!** Theorems, definitions and so on use Quarto's syntax, and can be cited anywhere in the course:
 
 ```markdown
 ::: {#thm-pythagoras}
@@ -100,8 +120,8 @@ For a right triangle with legs $a, b$ and hypotenuse $c$, we have $a^2 + b^2 = c
 :::
 ```
 
-#### Concept Map
-`concepts.qmd` enables an optional feature which draws every definition, theorem, example, and so on, in the notes as a directed graph, with an arrow from A to B when B uses A. An item declares what it uses on a line of its own, as cross-references, which takes advantage of auto-completion in standard editors:
+### Concept Map
+`concepts.qmd` enables an optional (and very cool) feature which draws every definition, theorem, example, and so on, in the notes as a directed graph, with an arrow from A to B when B uses A. An item declares what it uses on a line of its own, as cross-references, which takes advantage of auto-completion in standard editors:
 
 ```markdown
 ::: {#cor-coherence-count}
@@ -114,10 +134,10 @@ The line doesn't appear on the page or in the PDF, and the map page itself is we
 
 **The map is optional**, and so are the `.uses` lines: without them the map still shows every item, just with no arrows between them. To leave the map out entirely, delete `concepts.qmd` and its line under `chapters:` in `_quarto.yml`. Any `.uses` lines you've written can stay; they never appear on the page or in the PDF.
 
-#### Homework
+### Homework
 Each assignment is a file in `homework/` starting with `# Homework 3 {.centered-title}` (or any title with its number: `# Problem Set 3`, `# Worksheet B`), listed under `appendices:`. Its exercises (`::: {#exr-name} … :::`) are numbered 3.1, 3.2, … in the PDF. The number comes from the title, so `# Homework 1` for the first assignment starts at 1, and `# Homework A` gives letters, as the website has; see [the section on numbering](#why-homework-is-lettered-on-the-web-and-numbered-in-the-pdf) below.
 
-#### Exams and quizzes
+### Exams and quizzes
 Wrap the exam in `::::: {.exam}`, and give each question (and each part) its points; see `exams/midterm-1.qmd`:
 
 ```markdown
@@ -135,7 +155,7 @@ The first part.
 
 The `[GRADETABLE]` line in `exams/_exam-header.qmd` becomes a table of questions and points, and `@prb-name` cites a question. `{.exam total=28}` overrides the total (for example, when students choose questions to skip).
 
-#### Instructor-only content.
+### Instructor-only content
 
 Anything inside
 
@@ -147,10 +167,10 @@ Anything inside
 
 appears only in the instructor build (see `homework/hw-0.qmd`). Content inside `when-format="html"` appears only on the website, such as the solutions in `exams/practice-1.qmd`, which keep the student PDF clean. They are `::: {.solution collapse="true"}`: closed until the reader opens them, with a click or from the keyboard (Quarto's collapsible callouts can't be reached by keyboard).
 
-#### Releasing solutions
-Whatever is on the published website should be considered released: next year's students can find it, if only through web archives. To give students a homework's solutions once it is due, upload that homework's PDF from `Exports/instructor/` to your course's page in your learning management system (Moodle, Canvas, …), where only your students see it. This holds that assignment with its solutions, and nothing else from the instructor build. Collapsed solutions on the website, like the practice exam's, are for material that may stay public.
+### Releasing solutions
+Whatever is on the published website should be considered released: next year's students can find it, if only through web archives. To give students a homework's solutions once it is due, build it alone with `./build.sh --single homework/hw-3.qmd` and upload the PDF from `_single/instructor/homework/` to your course's page in your learning management system (Moodle, Canvas, …), where only your students see it. This holds that assignment with its solutions, and nothing else from the instructor build. Collapsed solutions on the website, like the practice exam's, are for material that may stay public.
 
-#### Blocks 
+### Blocks 
 These are fun colored boxes, named for what they hold:
 
 ```markdown
@@ -164,7 +184,7 @@ The content.
 
 The types are `idea` (a key idea, the intuition), `tip` (advice), `method` (a procedure, step by step), `caution` (a pitfall), `aside` (history, a connection, a look ahead), `code` and `reading`; for a syllabus or a homepage, `school`, `personal`, `research` and `current`; and, when only the color matters, `block-blue`, `block-pink`, … and `block-plain`. A definition or theorem belongs in a theorem environment instead (`#def-…`, `#thm-…`): numbered, cross-referenced, and on the concept map. The full list is in the mathkit README.
 
-#### Math macros
+### Math macros
 About a hundred macros come with mathkit (`\Rb` for ℝ, `\Abs{x}`, `\Norm{v}`, …; listed in its `macros.tex`). Add your own to `macros.tex` in this folder:
 
 ```latex
@@ -173,7 +193,7 @@ About a hundred macros come with mathkit (`\Rb` for ℝ, `\Abs{x}`, `\Norm{v}`, 
 
 Use `\renewcommand` to change one of mathkit's.
 
-#### Figures
+### Figures
 An image with a caption, a label for cross-references and a description for screen readers (see `notes/polytopes.qmd`):
 
 ```markdown
@@ -182,8 +202,8 @@ An image with a caption, a label for cross-references and a description for scre
 
 `@fig-cubes` then cites it. Use PNG or JPEG for figures that appear on the website and in the PDF, with an opaque background (a transparent PNG with black lines disappears in dark mode). A PDF figure appears only in the PDF, and `.gitignore` leaves every `*.pdf` out of the repository, so that built exams never reach it.
 
-#### More
-Diagrams (mermaid, with colored node classes), code cells, and 3D plots with Sage are covered in the [mathkit README](https://github.com/claudiojacobo/quarto-extensions/tree/main/mathkit/_extensions/mathkit). Diagrams in the PDF need Chrome or Edge (see [Install the tools](#2-install-the-tools)); Sage needs Sage.
+### More
+Diagrams (mermaid, with colored node classes), code cells, and 3D plots with Sage are covered in the [mathkit README](https://github.com/claudiojacobo/quarto-extensions/tree/main/mathkit/_extensions/mathkit). Diagrams in the PDF need Chrome or Edge (see [Install the tools](#install-the-tools)); Sage needs Sage.
 
 ## Slides
 
@@ -218,22 +238,22 @@ What to say. The speaker view (press `s`) shows it.
 
 While you write, preview the deck on its own: open it and use your editor's *Preview*, or run `quarto preview slides/lecture-7.qmd`; it reloads when you save. `./build.sh --preview` and `./build.sh --full` render every deck before the website, which serves each one at `slides/<name>.html`. `quarto render slides` renders the slides alone.
 
-#### How the slides fit the book
+### How the slides fit the book
 Quarto renders no slides inside a book, so `slides/` is a small Quarto project of its own, whose `slides/_quarto.yml` shares the course's pieces. `slides/_extensions` and `slides/_variables.yml` are links to the course's own, so updating mathkit updates the slides too and a deck reads the course's details (on Windows, git must be set to keep links); the course's `macros.tex` and `references.bib` are named there. Decks render in place, beside their sources (the rendered files aren't committed), and the instructor's website copies them in (`resources:` in `_quarto-instructor.yml`).
 
-#### Publishing slides to students
+### Publishing slides to students
 The students' website has no slides. To publish them, move those `resources:` lines from `_quarto-instructor.yml` to `_quarto.yml` (and `lectures.qmd`'s line too, for the list), and render the slides before publishing (`./build.sh --full --student` does). A published deck's speaker notes are public as well: anyone can press `s`. Link to a published deck from a page with `[the slides](slides/lecture-7.html){.site-link site-path="slides/lecture-7.html"}` (from a page in `notes/`, the link starts `../slides/`; `.site-link` gives the PDF the deck's full web address).
 
-#### A deck in a page
+### A deck in a page
 `{{< deck slides/hypersquares.qmd >}}` shows a deck inside a page: in a frame, named by the deck's title for screen readers, with a link to the deck on a page of its own. Click into the frame to use the deck's keys (<kbd>F</kbd> for full screen); a link in the deck to the notes opens in the whole window. The PDF gets nothing from it. `notes/hypersquare-geometry.qmd` shows its lecture this way, inside `:::: {.content-visible when-profile="instructor"}`, since only the instructor's website has the decks.
 
-#### The list of slides
+### The list of slides
 `lectures.qmd` lists every deck in `slides/`, numbered in order, each title linked to its slides, with its subtitle and date (`{{< decks slides >}}`). Decks with a `date:` come first, in date order, then the rest by file name; files whose names start with `_` are left out. A deck's `part:` puts a heading over it and the decks after it with the same part, as the book's parts do, while the numbers run on: `part: sec-hypersquares` gives "Chapter 2: Hypersquare Geometry", linked to the notes, and any other text is the heading as written (`part: "Week 3"`). With notes kept lecture by lecture, where each heading would hold a lone "1.", `{{< decks slides numbered=false >}}` gives bullets instead. The page is listed in `_quarto-instructor.yml`, and `.web-only` in its title keeps it out of the PDF.
 
-#### Cross-references
+### Cross-references
 Within a deck, `@thm-…`, `@eq-…`, `@fig-…` and `@tbl-…` work as in the notes, numbered within the deck (Theorem 1, Figure 1). A deck isn't part of the book, so it cites the notes by a link, with the number written by hand: `[Theorem 1.1](../notes/polytopes.html#thm-pythagoras)`. Check those numbers when the notes change. Such links work wherever the deck is served with the website: in `./build.sh --preview`, in a page that shows it, and once published. A deck's own preview (`quarto preview slides/…`) serves only `slides/`, so there they lead to "Not found".
 
-#### Accessible slides
+### Accessible slides
 The habits that matter most, all of them in the sample:
 
 + Every slide has a heading: a screen reader moves through a deck by its headings.
@@ -244,7 +264,7 @@ The habits that matter most, all of them in the sample:
 
 The browser's console (in Chrome, *View → Developer → JavaScript Console*) lists any image without alt text, iframe without a title and slide without a heading. The format's other defaults (reduced motion, dark slides, contrast) are under "Slides" in the [mathkit README](https://github.com/claudiojacobo/quarto-extensions/tree/main/mathkit/_extensions/mathkit#slides).
 
-#### With no network
+### With no network
 A deck loads its math (MathJax) from the web; the rest comes with the build. For a class without Wi-Fi:
 
 + The simplest: before class, add `?print-pdf` to the deck's address (`…/hypersquares.html?print-pdf`), open it in Chrome and print it to a PDF (landscape, no margins, background graphics on).
@@ -263,21 +283,35 @@ A deck loads its math (MathJax) from the web; the rest comes with the build. For
 
 ## Building and publishing
 
-`build.sh` runs Quarto for you and prints the exact command it uses, in case you prefer to run Quarto directly.
+`build.sh` runs Quarto for you and prints the exact command it uses, in case you prefer to run Quarto directly. Day to day there are two commands: `--preview` while you write, and `--single FILE` for the PDF of the document you are about to hand out. The whole-course builds are for publishing.
 
 | Command | What it does |
 | --- | --- |
-| `./build.sh` | Instructor PDF in `_instructor/`, split into `Exports/instructor/` |
-| `./build.sh --student` | Student PDF in `_site/`, split into `Exports/student/` |
 | `./build.sh --preview` | The instructor website, live-updating as you edit (add `--student` for the student one), with the slides rendered first. Your editor's own *Preview* button shows the student version |
+| `./build.sh --single homework/hw-1.qmd` | That one document as its own PDF, in a few seconds, in `_single/instructor/` (with `--student`: `_single/student/`; with `--tagged`: tagged). The PDF to print, hand out or upload. See below |
+| `./build.sh` | The whole course as the instructor's PDF, in `_instructor/` (and split into `Exports/instructor/`) |
+| `./build.sh --student` | The whole course as the students' PDF, in `_site/` (and split into `Exports/student/`) |
 | `./build.sh --full` | Website and PDF together, and the slides |
 | `./build.sh --accessible` | The student website, live, with an axe-core accessibility report at the bottom of each page (nothing is printed in the terminal). A preview only: it doesn't combine with `--full` or `--tagged` |
-| `./build.sh --tagged` | The accessible (tagged) PDF; slow, so only when you need it. Alone it renders only the PDF, and clears the website out of the folder; add `--full` to build both |
+| `./build.sh --tagged` | The whole course as an accessible (tagged) PDF; slow, so only when you need it. Alone it renders only the PDF, and clears the website out of the folder; add `--full` to build both |
 
-#### How the PDF is split
+### One document at a time
+The course is a book, so `./build.sh` builds all of it, which for a full course takes minutes. While you write one homework or one exam, `./build.sh --single homework/hw-1.qmd` builds just that document: its own title, pages numbered from 1, its exercises numbered as in the book. References into the rest of the course still read "Proposition 1.1" (mathkit counts them from the other files' sources, as "One document at a time" in its README describes), and link to the item on the course's website. Without `--student` it is the instructor's copy, solutions included, and it goes to `_single/instructor/`; with it, to `_single/student/`.
+
+With `--tagged` the document is a tagged PDF of its own. This is the accessible copy of a single homework or exam: the split PDFs in `Exports/` are not tagged (below).
+
+Nothing here waits on a full build. The numbers are counted from the course's source files each time, so they are current even if the book was last built weeks ago (and if you have added a theorem since, the single PDF already has the new numbers, which the book's PDF gets at its next build). A page's code cells run only when that page has changed. The links go to the published website, so one to an item you haven't published yet won't work until you do.
+
+The preview (`./build.sh --preview`) is still the way to write; this is for the PDF you are about to print or upload.
+
+This is the recommended way to get one document's PDF. Compared with a copy split out of the course PDF (next), it needs no full build first, it can be tagged, and it keeps its references into the rest of the course.
+
+### How the PDF is split
+A whole-course PDF build also cuts the course PDF into one file per document. This is the older route, kept for when you want every document at once; for a single document, prefer `--single` (above), since a split PDF is never tagged and loses its links into the rest of the course.
+
 Every document (a homework, an exam, a handout, the syllabus) starts with a title marked `{.centered-title}`; mathkit marks that page in the PDF, and `.scripts/chopper.py` cuts the course PDF at the marks. A document runs to the next one, or to the next chapter or part. Each file is named after its title, so give documents different titles. `Exports/` is output, not storage: every build replaces the files it makes, so copy elsewhere (or upload) what you want to keep. The instructor's and the students' copies go to separate folders, so you always know whether a homework's PDF holds its solutions, and a student build never replaces a solution key. Nothing else there is deleted (`exports-directory` may point into a folder of yours); the script lists any PDF a build didn't make. A split PDF keeps links to web pages and within the document; links to the rest of the course are dropped.
 
-#### Publishing the website
+### Publishing the website
 The student version is the default, so publishing never includes instructor material. With [Netlify](https://quarto.org/docs/publishing/netlify.html), for example:
 
 ```bash
@@ -296,7 +330,7 @@ See Quarto's [publishing guide](https://quarto.org/docs/publishing/) for other h
 ## Accessibility
 
 + **Website:** `./build.sh --accessible` opens the student website with a report at the bottom of every page: the problems axe-core finds on it, each with the element it concerns (hover over one to highlight it). Look at each page, in light and in dark mode. Give every image alt text (`![Description of the image](picture.png)`, or `fig-alt` on a figure).
-+ **PDF:** `./build.sh --tagged` makes a tagged PDF (PDF/UA-2) in which every formula carries MathML. Check it with [veraPDF](https://verapdf.org) using the PDF/UA-2 profile. Tagging has a few requirements on how math is written (for example, `aligned` rather than `gathered`); they are listed under *Accessible PDF* in the [mathkit README](https://github.com/claudiojacobo/quarto-extensions/tree/main/mathkit/_extensions/mathkit#accessible-pdf). The split PDFs in `Exports/` are **not** tagged: splitting keeps the pages but not the tags, so the accessible copy of any one document is the whole course PDF, whose bookmarks lead to it.
++ **PDF:** `./build.sh --tagged` makes a tagged PDF (PDF/UA-2) in which every formula carries MathML. Check it with [veraPDF](https://verapdf.org) using the PDF/UA-2 profile. Tagging has a few requirements on how math is written (for example, `aligned` rather than `gathered`); they are listed under *Accessible PDF* in the [mathkit README](https://github.com/claudiojacobo/quarto-extensions/tree/main/mathkit/_extensions/mathkit#accessible-pdf). For the accessible copy of one homework or exam, `./build.sh --single homework/hw-1.qmd --student --tagged` makes that document as a tagged PDF of its own. The split PDFs in `Exports/` are **not** tagged: splitting keeps the pages but not the tags.
 
 ## Updating mathkit
 
@@ -312,6 +346,8 @@ Then rebuild and commit the updated `_extensions/` folder. Quarto reads your pag
 + **`quarto: command not found`** (or `lualatex`) right after installing: close the terminal, or the editor, and open it again, so it finds the new programs.
 + **A Python error while `build.sh` installs packages:** delete the `.venv` folder and run it again. On Debian or Ubuntu, `python3-venv` must be installed.
 + **A LaTeX error naming a package:** update TeX Live (`sudo tlmgr update --self --all`).
++ **`--single` says the course's mathkit is too old:** it needs mathkit 0.19.2 or newer; update it (below).
++ **A `?@thm-…` in a PDF made with `--single`:** the item it names isn't in any file the book lists (a typo in the id, or a page missing from `_quarto.yml`). Quarto's warning in the terminal names it.
 + **"This PDF has no document marks"** when splitting: the course's mathkit is older than 0.17.1; update it (below) and build again.
 + **`Command \… already defined`:** a macro in `macros.tex` uses a name mathkit or LaTeX already has; use `\renewcommand`, or another name.
 + **The PDF build stalls on a page with a diagram:** Quarto draws diagrams with headless Chrome, which occasionally hangs. Stop the build (Ctrl-C) and run it again.
@@ -323,6 +359,7 @@ _quarto.yml               the book: chapters, appendices, formats          ← e
 _quarto-instructor.yml    instructor-only documents                        ← edit
 _quarto-accessible.yml    profile for --accessible (axe-core audit)
 _quarto-tagged.yml        profile for --tagged (accessible PDF)
+_quarto-single.yml        profile for --single (one document as its own PDF)
 _variables.yml            course details used in headers and the syllabus  ← edit
 macros.tex                your math macros                                 ← edit
 styles.css                your CSS, after mathkit's theme                  ← edit
@@ -338,7 +375,7 @@ _extensions/              the mathkit extension (update, don't edit)
 robots.txt  favicon.ico
 ```
 
-Builds go to `_site/` (student), `_instructor/`, `_accessible/` and `Exports/` (`instructor/` and `student/`), none of which are committed; nor are the rendered decks beside their sources in `slides/`.
+Builds go to `_site/` (student), `_instructor/`, `_accessible/`, `_single/` and `Exports/` (`instructor/` and `student/`), none of which are committed; nor are the rendered decks beside their sources in `slides/`.
 
 ## Why homework is lettered on the web and numbered in the PDF
 

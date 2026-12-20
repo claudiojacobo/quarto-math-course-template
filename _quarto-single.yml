@@ -1,0 +1,8 @@
+# One document as its own PDF, not the whole book (./build.sh --single homework/hw-1.qmd):
+#   quarto render homework/hw-1.qmd --to mathkit-pdf --profile single
+# Without the book, the document is an ordinary one, built in seconds. mathkit's
+# single-refs.lua writes its references into the rest of the course ("Theorem 2.5").
+# See "One document at a time" in the README.
+project:
+  type: default
+  output-dir: _single

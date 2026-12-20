@@ -10,12 +10,17 @@ PREVIEW=0
 ACCESSIBLE=0
 TAGGED=0
 FULL=0
+SINGLE=""
 
 while [[ "$#" -gt 0 ]]; do
     case $1 in
         -p|--preview) PREVIEW=1 ;;
         -s|--student) STUDENT=1 ;;
         -t|--tagged) TAGGED=1 ;;
+        -1|--single)
+            SINGLE="$2"
+            shift
+            ;;
         -f|--full) 
             PREVIEW=0
             FULL=1
@@ -34,6 +39,9 @@ while [[ "$#" -gt 0 ]]; do
             echo "  -a, --accessible   Student preview with an accessibility report on each page"
             echo "  -t, --tagged       Accessible (tagged, PDF/UA-2) PDF; slow, see _quarto-tagged.yml"
             echo "  -f, --full         Render both HTML and PDF formats (non-preview), and the slides"
+            echo "  -1, --single FILE  One document (a homework, an exam, …) as its own PDF, in seconds;"
+            echo "                     with --student and --tagged as for the whole course"
+            echo "      --single all   Every homework, exam, handout and the syllabus, each as its own PDF"
             echo "  -h, --help         Show this help message"
             exit 0
             ;;
@@ -49,6 +57,102 @@ done
 if [[ $ACCESSIBLE -eq 1 && ( $FULL -eq 1 || $TAGGED -eq 1 || $PREVIEW -eq 0 ) ]]; then
     echo "❌ --accessible is a preview of the website: build PDFs with another command."
     exit 1
+fi
+
+# One document as its own PDF (the `single` profile, _quarto-single.yml), not
+# the whole book: no splitting, so no Python environment either. The
+# instructor's and the students' copies go to separate folders, so that a
+# homework's PDF with its solutions is never mistaken for the one without.
+# --use-freezer: code cells (Sage) are not run again unless the document changed;
+# without it Quarto runs them at every build of a single file, whatever `freeze` says.
+# `--single all` does this for every document the book lists as an appendix
+# (homework, exams, handouts, the syllabus): slower than one build of the
+# course's PDF and its splitting, but each PDF keeps its references into the
+# rest of the course and, with --tagged, is a tagged PDF of its own.
+
+# The documents under `appendices:` in a project file, one path per line.
+appendix_documents() {
+    [[ -f "$1" ]] || return 0
+    awk '
+        /^[[:space:]]*#/ { next }
+        /^[[:space:]]*appendices:/ { indent = match($0, /[^ ]/); on = 1; next }
+        on {
+            current = match($0, /[^ ]/)
+            if (current && current <= indent) { on = 0; next }
+            if (match($0, /[A-Za-z0-9_.\/-]+\.qmd/)) print substr($0, RSTART, RLENGTH)
+        }
+    ' "$1"
+}
+
+if [[ -n "$SINGLE" ]]; then
+    if [[ $PREVIEW -eq 1 || $FULL -eq 1 ]]; then
+        echo "❌ --single builds PDFs: use it alone, or with --student and --tagged."
+        exit 1
+    fi
+    # The references into the rest of the course are written by the extension's
+    # single-refs.lua (mathkit 0.19.2 or newer). Without it they would print as "?@thm-…".
+    if [[ ! -f _extensions/claudiojacobo/mathkit/single-refs.lua ]]; then
+        echo "❌ This course's mathkit is too old for --single. Update it, then try again:"
+        echo "   quarto update claudiojacobo/quarto-extensions/mathkit"
+        exit 1
+    fi
+    PROFILES=(single)
+    BUILD="student"
+    if [[ $STUDENT -eq 0 ]]; then
+        PROFILES+=(instructor)
+        BUILD="instructor"
+    fi
+    if [[ $TAGGED -eq 1 ]]; then
+        PROFILES+=(tagged)
+    fi
+    PROFILE_LIST="$(IFS=,; echo "${PROFILES[*]}")"
+
+    if [[ "$SINGLE" != "all" ]]; then
+        if [[ ! -f "$SINGLE" ]]; then
+            echo "❌ No such file: $SINGLE (give the document's path, like homework/hw-1.qmd, or: all)"
+            exit 1
+        fi
+        Q_CMD=(quarto render "$SINGLE" --to mathkit-pdf --profile "$PROFILE_LIST" --output-dir "_single/$BUILD" --use-freezer)
+        echo "⚙️ Executing: '${Q_CMD[*]}'"
+        "${Q_CMD[@]}"
+        echo "✅ ${SINGLE%.qmd}.pdf is in _single/$BUILD/ (the $BUILD's copy)."
+        exit 0
+    fi
+
+    # Every document: the book's appendices, and for the instructor's copy
+    # those that only _quarto-instructor.yml lists (the exams, the handouts).
+    DOCUMENTS=()
+    while IFS= read -r doc; do DOCUMENTS+=("$doc"); done < <(
+        appendix_documents _quarto.yml
+        if [[ $STUDENT -eq 0 ]]; then appendix_documents _quarto-instructor.yml; fi
+    )
+    if [[ ${#DOCUMENTS[@]} -eq 0 ]]; then
+        echo "❌ No documents found under appendices: in _quarto.yml."
+        exit 1
+    fi
+    echo "📚 Building ${#DOCUMENTS[@]} documents alone, into _single/$BUILD/ (the $BUILD's copies)..."
+    FAILED=()
+    COUNT=0
+    for doc in "${DOCUMENTS[@]}"; do
+        COUNT=$((COUNT + 1))
+        if [[ ! -f "$doc" ]]; then
+            echo "⚠️ [$COUNT/${#DOCUMENTS[@]}] $doc is listed but does not exist."
+            FAILED+=("$doc")
+            continue
+        fi
+        echo "⚙️ [$COUNT/${#DOCUMENTS[@]}] $doc"
+        if ! quarto render "$doc" --to mathkit-pdf --profile "$PROFILE_LIST" --output-dir "_single/$BUILD" --use-freezer --quiet; then
+            FAILED+=("$doc")
+        fi
+    done
+    if [[ ${#FAILED[@]} -gt 0 ]]; then
+        echo "❌ ${#FAILED[@]} of ${#DOCUMENTS[@]} did not build:"
+        printf '   %s\n' "${FAILED[@]}"
+        echo "   Build one alone to see why: ./build.sh --single ${FAILED[0]}"
+        exit 1
+    fi
+    echo "✅ ${#DOCUMENTS[@]} PDFs are in _single/$BUILD/ (the $BUILD's copies)."
+    exit 0
 fi
 
 echo "🚀 Starting build..."
