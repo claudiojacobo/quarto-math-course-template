@@ -47,6 +47,7 @@ A course written in [Quarto](https://quarto.org): one set of `.qmd` sources beco
 | --- | --- |
 | `./build.sh --preview` | the instructor's website, live |
 | `./build.sh --preview --student` | what students see |
+| `./build.sh --preview --render` | the same preview, after rendering the whole website (updates the concept map) |
 | `./build.sh --single homework/hw-1.qmd` | that document alone as a PDF, in seconds, in `_single/instructor/` (add `--student`, `--tagged`) |
 | `./build.sh` | the whole course as the instructor's PDF |
 | `./build.sh --full` | website, PDF and slides |

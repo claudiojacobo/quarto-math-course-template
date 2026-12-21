@@ -10,6 +10,7 @@ PREVIEW=0
 ACCESSIBLE=0
 TAGGED=0
 FULL=0
+RENDER=0
 SINGLE=""
 
 while [[ "$#" -gt 0 ]]; do
@@ -17,15 +18,16 @@ while [[ "$#" -gt 0 ]]; do
         -p|--preview) PREVIEW=1 ;;
         -s|--student) STUDENT=1 ;;
         -t|--tagged) TAGGED=1 ;;
+        -r|--render) RENDER=1 ;;
         -1|--single)
             SINGLE="$2"
             shift
             ;;
-        -f|--full) 
+        -f|--full)
             PREVIEW=0
             FULL=1
             ;;
-        -a|--accessible) 
+        -a|--accessible)
             PREVIEW=1
             STUDENT=1
             FULL=0
@@ -35,6 +37,8 @@ while [[ "$#" -gt 0 ]]; do
             echo "Usage: ./build.sh [options]"
             echo "Options:"
             echo "  -p, --preview      Preview (with live edits) instead of PDF build; renders the slides first"
+            echo "  -r, --render       With --preview: render the whole website first, so that pages drawn from"
+            echo "                     every other page (the concept map) are up to date"
             echo "  -s, --student      Build/preview the student version (no solutions or exams)"
             echo "  -a, --accessible   Student preview with an accessibility report on each page"
             echo "  -t, --tagged       Accessible (tagged, PDF/UA-2) PDF; slow, see _quarto-tagged.yml"
@@ -45,10 +49,10 @@ while [[ "$#" -gt 0 ]]; do
             echo "  -h, --help         Show this help message"
             exit 0
             ;;
-        *) 
+        *)
             echo "❌ Unknown parameter passed: $1"
             echo "Use -h or --help for usage."
-            exit 1 
+            exit 1
             ;;
     esac
     shift
@@ -56,6 +60,11 @@ done
 
 if [[ $ACCESSIBLE -eq 1 && ( $FULL -eq 1 || $TAGGED -eq 1 || $PREVIEW -eq 0 ) ]]; then
     echo "❌ --accessible is a preview of the website: build PDFs with another command."
+    exit 1
+fi
+
+if [[ $RENDER -eq 1 && $PREVIEW -eq 0 ]]; then
+    echo "❌ --render goes with --preview: ./build.sh --preview --render"
     exit 1
 fi
 
@@ -133,11 +142,19 @@ if [[ -n "$SINGLE" ]]; then
     echo "📚 Building ${#DOCUMENTS[@]} documents alone, into _single/$BUILD/ (the $BUILD's copies)..."
     FAILED=()
     COUNT=0
+    SKIPPED=0
     for doc in "${DOCUMENTS[@]}"; do
         COUNT=$((COUNT + 1))
         if [[ ! -f "$doc" ]]; then
             echo "⚠️ [$COUNT/${#DOCUMENTS[@]}] $doc is listed but does not exist."
             FAILED+=("$doc")
+            continue
+        fi
+        # A page for the website only (.web-only in its title: the list of
+        # slides) has no PDF to build.
+        if grep -m1 '^# ' "$doc" | grep -q '\.web-only'; then
+            echo "⏭️ [$COUNT/${#DOCUMENTS[@]}] $doc is for the website only: skipped."
+            SKIPPED=$((SKIPPED + 1))
             continue
         fi
         echo "⚙️ [$COUNT/${#DOCUMENTS[@]}] $doc"
@@ -151,7 +168,7 @@ if [[ -n "$SINGLE" ]]; then
         echo "   Build one alone to see why: ./build.sh --single ${FAILED[0]}"
         exit 1
     fi
-    echo "✅ ${#DOCUMENTS[@]} PDFs are in _single/$BUILD/ (the $BUILD's copies)."
+    echo "✅ $((${#DOCUMENTS[@]} - SKIPPED)) PDFs are in _single/$BUILD/ (the $BUILD's copies)."
     exit 0
 fi
 
@@ -179,18 +196,6 @@ if [[ ( $PREVIEW -eq 1 || $FULL -eq 1 ) && -f slides/_quarto.yml ]] && compgen -
     quarto render slides
 fi
 
-# Build the Quarto command dynamically
-Q_CMD=(quarto)
-
-if [[ $PREVIEW -eq 1 ]]; then
-    Q_CMD+=(preview)
-else
-    Q_CMD+=(render)
-    if [[ $FULL -eq 0 ]]; then
-        Q_CMD+=(--to mathkit-pdf)
-    fi
-fi
-
 # Quarto takes one --profile option, with several profiles separated by commas
 PROFILES=()
 if [[ $STUDENT -eq 0 ]]; then
@@ -202,9 +207,33 @@ fi
 if [[ $TAGGED -eq 1 ]]; then
     PROFILES+=(tagged)
 fi
+PROFILE_ARGS=()
 if [[ ${#PROFILES[@]} -gt 0 ]]; then
-    Q_CMD+=(--profile "$(IFS=,; echo "${PROFILES[*]}")")
+    PROFILE_ARGS=(--profile "$(IFS=,; echo "${PROFILES[*]}")")
 fi
+
+# --preview --render: the whole website rendered before the preview starts.
+# A preview renders a page again when it is saved, and only that page, so the
+# concept map (drawn from every page's .uses lines) goes stale until the
+# whole site is rendered. The website only: no PDF, so this takes seconds.
+if [[ $RENDER -eq 1 ]]; then
+    R_CMD=(quarto render --to mathkit-html ${PROFILE_ARGS[@]+"${PROFILE_ARGS[@]}"})
+    echo "⚙️ Executing: '${R_CMD[*]}'"
+    "${R_CMD[@]}"
+fi
+
+# Build the Quarto command dynamically
+Q_CMD=(quarto)
+
+if [[ $PREVIEW -eq 1 ]]; then
+    Q_CMD+=(preview)
+else
+    Q_CMD+=(render)
+    if [[ $FULL -eq 0 ]]; then
+        Q_CMD+=(--to mathkit-pdf)
+    fi
+fi
+Q_CMD+=(${PROFILE_ARGS[@]+"${PROFILE_ARGS[@]}"})
 
 echo "⚙️ Executing: '${Q_CMD[*]}'"
 "${Q_CMD[@]}"
