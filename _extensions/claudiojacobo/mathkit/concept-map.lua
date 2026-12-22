@@ -377,6 +377,7 @@ end
 local function html(blocks, prefix)
   local out = pandoc.write(pandoc.Pandoc(blocks), "html", { html_math_method = "mathjax", identifier_prefix = prefix or "" })
   if prefix then out = out:gsub(' id="footnotes"', ' id="' .. prefix .. 'footnotes"') end
+  out = out:gsub("<!%-%-.-%-%->", "")          -- an author's comments stay in the source (html-comments.lua)
   return (out:gsub("^%s+", ""):gsub("%s+$", ""))
 end
 

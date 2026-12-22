@@ -38,6 +38,8 @@ function Header(el)
         -- Build the raw LaTeX block to inject.
         -- We use @ifundefined checks across the board so this template can be safely 
         -- reused in courses that do not use custom exercise environments or code blocks.
+        -- (\def, not \renewcommand, for the \theH… names hyperref links by: an older LaTeX (TeX Live 2023)
+        -- may not have defined them yet, and there \renewcommand stops the build.)
         local latex_snippet = string.format([[
 \pagestyle{plain}
 \setcounter{page}{1}
@@ -46,17 +48,17 @@ function Header(el)
 \@ifundefined{c@exercise}{}{
   \setcounter{exercise}{0}
   \renewcommand{\theexercise}{%s.\arabic{exercise}}
-  \renewcommand{\theHexercise}{%s.\arabic{exercise}}
+  \def\theHexercise{%s.\arabic{exercise}}
 }
 \@ifundefined{c@codelisting}{}{
   \setcounter{codelisting}{0}
   \renewcommand{\thecodelisting}{%s.\arabic{codelisting}}
-  \renewcommand{\theHcodelisting}{%s.\arabic{codelisting}}
+  \def\theHcodelisting{%s.\arabic{codelisting}}
 }
 \@ifundefined{c@lstlisting}{}{
   \setcounter{lstlisting}{0}
   \renewcommand{\thelstlisting}{%s.\arabic{lstlisting}}
-  \renewcommand{\theHlstlisting}{%s.\arabic{lstlisting}}
+  \def\theHlstlisting{%s.\arabic{lstlisting}}
 }
 \makeatother
 ]], hw_id, hw_id, hw_id, hw_id, hw_id, hw_id)

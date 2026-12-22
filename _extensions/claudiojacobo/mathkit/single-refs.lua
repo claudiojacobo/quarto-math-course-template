@@ -28,9 +28,7 @@ when-profile=…) is left out before counting, as Quarto leaves it out.
 A reference this can't number (an item in a document with no number of its
 own, a figure in an appendix) is left for Quarto, which warns about it.
 
-It also gives the PDF a title, which the book's PDF takes from the book and a
-tagged PDF must have: the document's first heading and the course's name
-("Homework 3, Math 401"), unless the document has a title of its own.
+The document's own heading and the PDF's title are single-heading.lua's.
 
 It runs at: pre-quarto (see _extension.yml), and only in a PDF built with the
 `single` profile.
@@ -303,21 +301,6 @@ return {
   {
     Pandoc = function(doc)
       doc_meta = doc.meta
-      -- The PDF's title (its properties, and what a tagged PDF must have: PDF/UA asks for dc:title).
-      -- In the book it is the book's; a document on its own has only its first heading, so:
-      -- "Homework 3, Math 401". Nothing is printed: this is title-meta, not title.
-      if not doc.meta.title and not doc.meta["title-meta"] then
-        local heading = nil
-        for _, b in ipairs(doc.blocks) do
-          if b.t == "Header" and b.level == 1 then heading = pandoc.utils.stringify(b); break end
-        end
-        local course = doc.meta.book and doc.meta.book.title and pandoc.utils.stringify(doc.meta.book.title)
-        local title = heading and course and (heading .. ", " .. course) or heading or course
-        if title and title ~= "" then
-          doc.meta["title-meta"] = title
-          return doc
-        end
-      end
     end,
     Div = function(el) if el.identifier ~= "" then own[el.identifier] = true end end,
     Header = function(el) if el.identifier ~= "" then own[el.identifier] = true end end,

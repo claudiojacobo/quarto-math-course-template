@@ -1,6 +1,6 @@
 title: mathkit
 author: Claudio Gómez-Gonzáles
-version: 0.19.3
+version: 0.19.4
 quarto-required: ">=1.8.0"
 contributes:
   shortcodes:
@@ -14,6 +14,7 @@ contributes:
       filters:
         - diffcoeff.lua           # diffcoeff's \diff[2]{y}{x} etc. → plain TeX for MathJax
         - blocks.lua              # .block-* divs → LaTeX environments
+        - single-heading.lua      # one document built alone: its heading (before the next two) and its PDF's title
         - auto-numbering.lua      # "Homework N", "Problem Set N", … reset exercise counters to N.1, N.2, … (PDF)
         - centered-title.lua      # {.centered-title} h1 → centred, unnumbered title page (PDF)
         - gradetable.lua          # {.exam}/{.question}/{.part} → numbered problems, points, grade table
@@ -21,6 +22,8 @@ contributes:
         - figure-links.lua        # a {.figure-link} output after an image becomes a link on that image
         - site-links.lua          # {.site-link site-path=…} links become absolute URLs in PDF (after figure-links)
         - project-macros.lua      # the project's own macros.tex, in PDF and on web pages
+        - path: html-comments.lua # <!-- … --> stays in the source: taken out of web pages and slides
+          at: pre-quarto
         # The concept map's helpers, after Quarto has numbered chapters and checked references:
         - path: uses.lua          # [@def-a @thm-b]{.uses} dependency lines are removed
           at: post-render

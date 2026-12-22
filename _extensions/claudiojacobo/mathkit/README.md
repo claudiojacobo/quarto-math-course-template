@@ -31,6 +31,8 @@ shows all of it in use.
 - Every math macro in `macros.tex`, on every page, with no per-page include.
 - `.block-*` callouts and theorem styling (below).
 - MathJax line breaking for long equations on narrow screens, and copy-as-TeX: selecting rendered math copies its TeX source.
+- None of your HTML comments (`html-comments.lua`, since 0.19.4). Quarto copies `<!-- … -->` into the page's source, where anyone can read it; here, as with `%` in LaTeX, a comment stays in the source file. The same goes for slides. A comment shown as code is kept, and so are `<!-- more -->` (the end of a listing's excerpt) and anything inside a `<script>` or `<style>`. The source file still has its comments: if its repository is public, so are they.
+- Links that don't rely on color alone: citations are underlined like other links.
 
 ## What `mathkit-pdf` gives a document
 
@@ -146,7 +148,7 @@ quarto render homework/hw-3.qmd --to mathkit-pdf --profile single
 
 Add other profiles after it (`--profile single,instructor`, `--profile single,tagged`): content for the instructor appears only with the instructor's, and with the tagged profile the PDF is tagged, which a PDF cut out of the book's is not.
 
-The document keeps its title, its page numbers from 1 and its exercises' numbers (`auto-numbering.lua`). The PDF's own title (in its properties, and required of a tagged PDF) is the document's first heading and the course's name, "Homework 3, Math 401", unless the document sets a `title`. On its own it couldn't resolve a reference into another file; `single-refs.lua` writes those itself, with the number the item has in the book's PDF ("Theorem 2.5", "Remark 2.6", "Exercise 3.1", "Equation 4.2", "Section 1.3"; a heading below the second level has no number, and is named for the section it is in), linked to the item on the website when the book has a `site-url`. It counts from the other files' sources as Quarto counts, leaving out content for another format or profile. Two things it leaves to Quarto, which warns about them: references to figures, tables and equations in a document that has no chapter number (a homework), and anything it can't find.
+The document keeps its title, its page numbers from 1 and its exercises' numbers (`auto-numbering.lua`). The PDF's own title (in its properties, and required of a tagged PDF) is the document's first heading and the course's name, "Homework 3, Math 401", unless the document sets a `title` (`single-heading.lua`, since 0.19.4, which also keeps that heading, and so the exercises' numbers, in a document whose code cells run). On its own it couldn't resolve a reference into another file; `single-refs.lua` writes those itself, with the number the item has in the book's PDF ("Theorem 2.5", "Remark 2.6", "Exercise 3.1", "Equation 4.2", "Section 1.3"; a heading below the second level has no number, and is named for the section it is in), linked to the item on the website when the book has a `site-url`. It counts from the other files' sources as Quarto counts, leaving out content for another format or profile. Two things it leaves to Quarto, which warns about them: references to figures, tables and equations in a document that has no chapter number (a homework), and anything it can't find.
 
 The numbers are right as long as the sources are: an item added to a chapter since the book was last built changes the numbers here at once, and in the book at its next build.
 
@@ -451,6 +453,7 @@ slides.lua            slides: MathJax 4 with the same macros (not reveal's MathJ
 reveal-support.html   slides: reduced motion, relayout after MathJax, applets, a screen-reader report
 diffcoeff.lua         diffcoeff derivative commands → plain TeX for MathJax (HTML only)
 blocks.lua            .block-* divs → LaTeX environments (PDF only)
+html-comments.lua     <!-- … --> stays out of web pages and slides
 collapse-solutions.lua  {.solution collapse="true"} and remarks → <details> on web pages (above)
 auto-numbering.lua centered-title.lua gradetable.lua   course filters (above)
 hide-lines.lua figure-links.lua site-links.lua         code-cell filters (above)
@@ -461,6 +464,7 @@ deck.lua              {{< deck slides/x.qmd >}}: a deck shown in a page; {{< dec
 uses.lua web-only.lua      drop {.uses} lines; keep {.web-only} chapters out of the PDF
 chapter-zero.lua chapter-zero-refs.lua   a {.chapter-zero} chapter numbered 0, and references to it (above)
 single-refs.lua       one document built alone (the `single` profile): its references into the rest of the book
+single-heading.lua    the same: its heading, when code cells run, and the PDF's title
 unnumbered-parts.lua  unnumbered-parts: [...] → those parts without a number in the PDF (above)
 packages.tex          LaTeX packages for PDF, loaded before macros.tex
 images.tex            PDF images fit a 4:3 box as wide as their column

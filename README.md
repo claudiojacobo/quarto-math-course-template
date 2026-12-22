@@ -201,7 +201,7 @@ Anything inside
 
 appears only in the instructor build (see `homework/hw-0.qmd`). Content inside `when-format="html"` appears only on the website, such as the solutions in `exams/practice-1.qmd`, which keep the student PDF clean. These can be written using `::: {.solution collapse="true"}`, which are closed until the reader opens them with a click or via the keyboard.
 
-**Don't hide anything in an HTML comment.** Text inside `<!-- … -->` doesn't show on the page, but it is copied into the page's source, where anyone can read it. Unlike a `%` comment in LaTeX, it is published! Use an instructor-only block (above) for solutions and private notes.
+**Comments.** Text inside `<!-- … -->` works like a `%` comment in LaTeX: `mathkit` (0.19.4 or newer) leaves it out of the website, the slides and the PDF. Quarto on its own would copy it into the page's source, where anyone can read it. A comment is still in the `.qmd` file, so if your course's repository is public, anyone can read it there, just like the contents of an instructor-only block.
 
 ### Releasing solutions
 
