@@ -30,7 +30,7 @@ A course written in [Quarto](https://quarto.org): one set of `.qmd` sources beco
 - **Blocks** are named for what they hold: `block-idea`, `block-tip`, `block-method`, `block-caution`, `block-aside`, `block-code`, `block-reading` (and `block-blue`, … for a color alone). `block-info`, `block-warning`, `block-success`, `block-danger`, `block-note` are retired and only warn. A definition or theorem is never a block.
 - **Homework** starts with `# Homework 3 {.centered-title}`; the number in the title numbers its exercises. Each document needs a different title: the split PDFs are named after them. A document built with `--single` is named after its file.
 - **Exams:** `::::: {.exam}` around it, `{.question points=10}` and `{.part points=3}` inside; `[GRADETABLE]` makes the table. See `exams/midterm-1.qmd`.
-- **Solutions and anything for the instructor alone** go inside `:::: {.content-visible when-profile="instructor"}`. Never put a solution outside one unless told it may be public: the student website is the default build, and what is published stays findable.
+- **Solutions and anything for the instructor alone** go inside `:::: {.content-visible when-profile="instructor"}`. Never put a solution outside one unless told it may be public: the student website is the default build, and what is published stays findable. **An HTML comment (`<!-- … -->`) is not hidden:** it is copied into the published page's source, in the student website too.
 - **Macros:** the course's own go in `macros.tex` at the root, one per line, using only `\newcommand`, `\renewcommand` or `\providecommand` (with `[n]` arguments and at most one `[default]`). No `\def`, `\let`, `\ifdefined` or `\DeclareMathOperator`: the website's converter does not read them. To change one of mathkit's, `\renewcommand`. Use an existing macro before adding one (the list is `_extensions/claudiojacobo/mathkit/macros.tex`).
 - **Math** must work in MathJax and in LaTeX: no packages beyond what mathkit loads, `aligned` rather than `gathered`, and the other rules under "Accessible PDF" in mathkit's README.
 
@@ -49,7 +49,7 @@ A course written in [Quarto](https://quarto.org): one set of `.qmd` sources beco
 | `./build.sh --preview --student` | what students see |
 | `./build.sh --preview --render` | the same preview, after rendering the whole website (updates the concept map) |
 | `./build.sh --single homework/hw-1.qmd` | that document alone as a PDF, in seconds, in `_single/instructor/` (add `--student`, `--tagged`) |
-| `./build.sh` | the whole course as the instructor's PDF |
+| `./build.sh` | the whole course as the instructor's PDF (and only that: it clears the website out of the folder, as every PDF-only build does) |
 | `./build.sh --full` | website, PDF and slides |
 | `./build.sh --accessible` | the student website with an axe-core report on each page |
 | `./build.sh --tagged` | the whole course as a tagged (PDF/UA-2) PDF; slow |
@@ -67,7 +67,9 @@ A course written in [Quarto](https://quarto.org): one set of `.qmd` sources beco
 - A new page written but not listed in `_quarto.yml`: it silently isn't built.
 - A detail changed in `_variables.yml` but not its twin in `_quarto.yml`.
 - `\newcommand` for a name that already exists: the website is fine and the PDF build stops with "Command … already defined".
-- Publishing after an instructor build. `./build.sh` builds the instructor's version into `_instructor/`; students' is `_site/`. `quarto publish --no-render` uploads `_site/` as it is, which may be old or empty: build with `--student` first.
+- Publishing after an instructor build. `./build.sh` builds the instructor's version into `_instructor/`; students' is `_site/`. `quarto publish --no-render` uploads `_site/` as it is, which may be old or empty: build with `./build.sh --full --student` first. **Not `--student` alone:** that builds only the PDF and clears the website out of `_site/`, so publishing then would replace the live site with a lone PDF.
+- A solution or a note to self "commented out" in HTML (`<!-- … -->`): students can read it in the page's source. Delete it, or put it in an instructor-only div.
+- Activating `.venv` before running Quarto. It is only for the PDF splitter and has no Jupyter, so every `{python}` cell stops the build.
 - A solution's figure reaching the student website from a hidden code cell: check the built `_site/` when a solution draws something.
 - Treating `Exports/` as storage: every build replaces what it holds.
 - Giving students a split PDF from `Exports/` as the accessible copy: splitting drops the tags. The tagged copy of one document is `./build.sh --single FILE --student --tagged`.

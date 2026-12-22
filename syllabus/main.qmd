@@ -65,7 +65,7 @@ Final marks for the course will be computed using the following weights.
 
 + **Homework**, ten assignments, in total worth 20% of your grade. These problem sets allow you to exercise techniques that we have discussed in class and also build experience in mathematical communication. You are encouraged to work in groups! Much of the work of this class will happen in these assignments, where you connect with peers and cement your own knowledge. Turn in homework during class or to the course mailbox. Late Homework is accepted with a penalty, detailed in the Late work policy; Homework that is more than a week late will not be accepted. Your lowest assignment will be dropped in computing your final grade.
 
-+ **Midterm Project** (aka, the Great Hypersquare Hunt), worth 20% of your grade. This collaborative project will involve computing the character table invariant for various finite groups, and submitting results in the style of a professional mathematical paper. You will practice summarizing methods of calculation, describing computed results, and proof writing.
++ **Midterm Project** (aka, the Great Geodesic Hunt), worth 20% of your grade. This collaborative project will involve finding the self-intersecting geodesics of various hypersquares, and submitting results in the style of a professional mathematical paper. You will practice summarizing methods of calculation, describing computed results, and proof writing.
 
 + **Exams**, two midterms and a final, in total worth 55% of your grade. The exams are spaces for you to demonstrate the material that you have mastered on your own. If you require additional accommodations for these forms of assessment, let me know well in advance.
 

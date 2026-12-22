@@ -4,6 +4,17 @@ set -e
 # Run from the course's folder, wherever this is called from
 cd "$(dirname "$0")"
 
+# Pages with {sage} cells need Sage's own Python (it has Jupyter and Sage's
+# kernel). If this course has such a cell and the shell hasn't chosen a Python
+# (QUARTO_PYTHON), use Sage's. A course with only {python} cells is left alone:
+# Quarto finds the Python for those itself.
+if [[ -z "${QUARTO_PYTHON:-}" ]] && command -v sage > /dev/null 2>&1 &&
+    find . \( -path './_*' -o -path './.*' \) -prune -o -name '*.qmd' \
+        -exec grep -lE '^[[:space:]]*```+[[:space:]]*\{sage' {} + | grep -q .; then
+    QUARTO_PYTHON="$(sage -python -c 'import sys; print(sys.executable)' 2> /dev/null || true)"
+    if [[ -n "$QUARTO_PYTHON" ]]; then export QUARTO_PYTHON; else unset QUARTO_PYTHON; fi
+fi
+
 # default build is instructor-facing ("closed") render to pdf
 STUDENT=0
 PREVIEW=0
@@ -20,6 +31,10 @@ while [[ "$#" -gt 0 ]]; do
         -t|--tagged) TAGGED=1 ;;
         -r|--render) RENDER=1 ;;
         -1|--single)
+            if [[ -z "${2:-}" || "$2" == -* ]]; then
+                echo "❌ --single needs a document: ./build.sh --single homework/hw-1.qmd (or: --single all)"
+                exit 1
+            fi
             SINGLE="$2"
             shift
             ;;
@@ -173,20 +188,22 @@ if [[ -n "$SINGLE" ]]; then
 fi
 
 echo "🚀 Starting build..."
-# A virtual environment for chopper.py's two packages. (Re)create it when it is
-# missing or its Python no longer runs (e.g. after Homebrew upgrades Python,
-# which removes the version the environment was made with).
-if ! .venv/bin/python -c "" >/dev/null 2>&1; then
-    echo "📦 Creating the Python environment (.venv)..."
-    rm -rf .venv
-    python3 -m venv .venv
+# A virtual environment for the two packages of chopper.py, which splits the
+# PDF (at the end); a preview doesn't need it. It is made before the build, so
+# that a problem with it shows now and not after minutes of LaTeX. (Re)create
+# it when it is missing or its Python no longer runs (e.g. after Homebrew
+# upgrades Python, which removes the version the environment was made with).
+# Never activate it: Quarto would then run the course's {python} cells with
+# this environment's Python, which has no Jupyter, and stop.
+if [[ $PREVIEW -eq 0 ]]; then
+    if ! .venv/bin/python -c "" >/dev/null 2>&1; then
+        echo "📦 Creating the Python environment for the PDF splitter (.venv)..."
+        rm -rf .venv
+        python3 -m venv .venv
+    fi
+    echo "🔍 Checking the PDF splitter's packages..."
+    .venv/bin/python -m pip install --quiet --disable-pip-version-check -r requirements.txt
 fi
-
-echo "🔧 Activating virtual environment..."
-source .venv/bin/activate
-
-echo "🔍 Checking dependencies..."
-python -m pip install --quiet -r requirements.txt
 
 # The slides (slides/, a Quarto project of its own: see slides/_quarto.yml)
 # render in place before the website, which copies them in. A PDF alone has
@@ -215,7 +232,8 @@ fi
 # --preview --render: the whole website rendered before the preview starts.
 # A preview renders a page again when it is saved, and only that page, so the
 # concept map (drawn from every page's .uses lines) goes stale until the
-# whole site is rendered. The website only: no PDF, so this takes seconds.
+# whole site is rendered. The website only: no PDF, so this takes seconds (and
+# an earlier build's PDF goes: Quarto empties the folder at each whole render).
 if [[ $RENDER -eq 1 ]]; then
     R_CMD=(quarto render --to mathkit-html ${PROFILE_ARGS[@]+"${PROFILE_ARGS[@]}"})
     echo "⚙️ Executing: '${R_CMD[*]}'"
@@ -248,7 +266,13 @@ if [[ $PREVIEW -eq 0 ]]; then
     fi
 
     echo "🪓 Splitting the PDF in $CHOP_DIR into one PDF per document..."
-    python3 .scripts/chopper.py "$CHOP_DIR" --build "$BUILD"
+    .venv/bin/python .scripts/chopper.py "$CHOP_DIR" --build "$BUILD"
+
+    # Quarto empties the build folder at each whole render, so after a build of
+    # the PDF alone the folder has no website: not something to publish as it is.
+    if [[ $FULL -eq 0 ]]; then
+        echo "ℹ️ $CHOP_DIR/ now holds the PDF only, without the website. To build both, add --full."
+    fi
 fi
 
 echo "✅ Build complete."

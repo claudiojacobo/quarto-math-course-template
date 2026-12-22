@@ -60,4 +60,4 @@ The unit $n$-cube has exactly $\binom{n}{k} 2^{n-k}$ faces of dimension $k$.
 A $k$-face is determined by choosing which $k$ coordinates vary freely, in $\binom{n}{k}$ ways, and fixing each of the remaining $n-k$ coordinates to $0$ or $1$, in $2^{n-k}$ ways.
 :::
 
-We use this Theorem and its generalizations from planar geometry implicitly when working in locally Euclidean coordinates, particularly when describing orthogonal decompositions and distance computations in $\Rb^n$. The role in more general settings will be qualified throughout these notes.
+We use @thm-pythagoras and its generalizations from planar geometry implicitly when working in locally Euclidean coordinates, particularly when describing orthogonal decompositions and distance computations in $\Rb^n$. The role in more general settings will be qualified throughout these notes.

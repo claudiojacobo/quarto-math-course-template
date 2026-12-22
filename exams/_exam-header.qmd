@@ -79,7 +79,7 @@ Good luck!
 <br>
 :::
 
-*On my honor, I have neither received or given unauthorized assistance on this examination!*
+*On my honor, I have neither received nor given unauthorized assistance on this examination!*
 
 ::: {.content-visible when-format="pdf"}
 ```{=latex}

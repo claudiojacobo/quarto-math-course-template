@@ -6,7 +6,7 @@ book:
   title: "Math 401"
   site-url: https://math401.cjgg.me
   subtitle: "Non-Riemannian Hypersquares"
-  author: "Claudio Gómez-Gonzáles"
+  author: "Your Name"
   chapters:
     - index.qmd
     - concepts.qmd   # the concept map (web only; see README)
@@ -33,11 +33,12 @@ book:
   sidebar:
       collapse-level: 1
   page-footer:
-    left: "Claudio Gómez-Gonzáles"
+    left: "Your Name"
     right:
-      - icon: globe
-        href: "https://cjgg.me/"
-        aria-label: "The instructor's website"
+      # Until you put your own page here (with icon: globe, for example)
+      - icon: github
+        href: "https://github.com/claudiojacobo/quarto-math-course-template"
+        aria-label: "The template this course is built from"
 
 bibliography: references.bib
 

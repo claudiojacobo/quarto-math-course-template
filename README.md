@@ -64,7 +64,7 @@ You need:
 
 + [Quarto](https://quarto.org/docs/get-started/) 1.8 or newer.
 + A TeX distribution with LuaLaTeX: [TeX Live](https://tug.org/texlive/) 2025 or newer (on macOS, MacTeX, a download of several gigabytes), which includes every package the PDF uses.
-+ Python 3 (`build.sh` makes its own virtual environment and installs two small packages into it). On Debian or Ubuntu, also `python3-venv`.
++ Python 3 (to split the course PDF, `build.sh` makes its own virtual environment and installs two small packages into it). On Debian or Ubuntu, also `python3-venv`.
 + A terminal with Bash or Zsh (these come with Linux and macOS).
 + If your PDF will have mermaid diagrams: Google Chrome or Microsoft Edge, which Quarto uses to draw them. If neither is installed, run `quarto install chrome-headless-shell`.
 
@@ -111,7 +111,7 @@ Change these, in roughly the order listed:
 | File | What to change |
 | --- | --- |
 | `_variables.yml` | Fill in the course name, subject and number (`Math`, `401`), term, your name and email, office hours, links, textbook, and your institution (its name and handbook, for the exams' honor pledge). The syllabus and exam headers, the preface and the slides' title slides read these. You can also change `exports-directory`, where a whole-course PDF build puts the PDFs it splits out. Splitting is the older way to get one PDF per document; `--single` is now preferred. |
-| `_quarto.yml` | The `book` entry is a sort of table of contents. It's where we fill in the title, subtitle, course URL, author, page footer, and the list of chapters (notes) and appendices (homework, practice exams, syllabus). This document tracks the public version of the book, i.e., the version that **students** see. |
+| `_quarto.yml` | The `book` entry is a sort of table of contents. It's where we fill in the title, subtitle, course URL, author, page footer, and the list of chapters (notes) and appendices (homework, practice exams, syllabus). The footer's link goes to this template on GitHub until you point it at your own page. This document tracks the public version of the book, i.e., the version that **students** see. |
 | `_quarto-instructor.yml` | This is where we track supplementary documents only the **instructor** build includes (exams, handouts, the slides and their list). |
 | `syllabus/` | Your policies (`main.qmd`), schedule (`_course-schedule.qmd`) and grading (`_grades-table.qmd`). Note that `_syllabus-header.qmd` lays out the course basics from `_variables.yml`. |
 | `exams/_exam-header.qmd` | The instructions and honor pledge, included on every exam. |
@@ -201,6 +201,8 @@ Anything inside
 
 appears only in the instructor build (see `homework/hw-0.qmd`). Content inside `when-format="html"` appears only on the website, such as the solutions in `exams/practice-1.qmd`, which keep the student PDF clean. These can be written using `::: {.solution collapse="true"}`, which are closed until the reader opens them with a click or via the keyboard.
 
+**Don't hide anything in an HTML comment.** Text inside `<!-- … -->` doesn't show on the page, but it is copied into the page's source, where anyone can read it. Unlike a `%` comment in LaTeX, it is published! Use an instructor-only block (above) for solutions and private notes.
+
 ### Releasing solutions
 
 Whatever is on the published website should be considered released: next year's students can find it, e.g., through web archives. To grant access to solutions once an assignment is completed, build it alone with `./build.sh --single homework/hw-3.qmd` and upload the PDF from `_single/instructor/homework/` to your course's page in your learning management system (Moodle, Canvas, …), where only your students see it.
@@ -255,6 +257,8 @@ We can reference this figure using `@fig-cubes`. Use PNGs for figures that appea
 ### More
 
 Diagrams (mermaid, with colored node classes), code cells, and 3D plots with Sage are covered in the [mathkit README](https://github.com/claudiojacobo/quarto-extensions/tree/main/mathkit/_extensions/mathkit). These diagrams need Chrome or Edge (see [Install the tools](#install-the-tools)); Sage needs Sage.
+
+Code cells run through Jupyter. For `{sage}` cells, `build.sh` finds Sage's own copy. For `{python}` cells, the Python that Quarto uses needs Jupyter and the packages your cells import: `quarto check jupyter` says which Python that is and whether it is ready. To choose another one, activate its environment (or set `QUARTO_PYTHON` to its path) before running `build.sh`.
 
 ## Slides
 
@@ -351,13 +355,15 @@ The `build.sh` script runs Quarto commands for you (it also prints the exact com
 | Command | What it does |
 | --- | --- |
 | `./build.sh --preview` | The instructor website, live-updating as you edit (add `--student` for the student one), with the slides rendered first. Your editor's own *Preview* button shows the student version |
-| `./build.sh --preview --render` | The same, after rendering the whole website first (no PDF). Use it when the concept map is out of date (a preview re-renders only the page you saved) |
+| `./build.sh --preview --render` | The same, after rendering the whole website first (no PDF). Use it when the concept map is out of date (a preview re-renders only the page you saved). The sidebar's PDF button won't work until your next `--full` build |
 | `./build.sh --single homework/hw-1.qmd` | That one document as its own PDF, in a few seconds, in `_single/instructor/` (with `--student`: `_single/student/`; with `--tagged`: tagged). The PDF to print, hand out or upload. See below |
 | `./build.sh` | The whole course as the instructor's PDF, in `_instructor/` (and split into `Exports/instructor/`) |
 | `./build.sh --student` | The whole course as the students' PDF, in `_site/` (and split into `Exports/student/`) |
 | `./build.sh --full` | Website and PDF together, and the slides |
 | `./build.sh --accessible` | The student website, live, with an axe-core accessibility report at the bottom of each page (nothing is printed in the terminal). A preview only: it doesn't combine with `--full` or `--tagged` |
-| `./build.sh --tagged` | The whole course as an accessible (tagged) PDF; slow, so only when you need it. Alone it renders only the PDF, and clears the website out of the folder; add `--full` to build both |
+| `./build.sh --tagged` | The whole course as an accessible (tagged) PDF; slow, so only when you need it. Add `--full` to build the website too |
+
+**A build of the PDF alone clears the website out of its folder** (`_site/` or `_instructor/`), since Quarto empties the folder first. That's harmless while you work, but before publishing with `--no-render` (below), always build both with `--full --student`.
 
 ### One document at a time
 

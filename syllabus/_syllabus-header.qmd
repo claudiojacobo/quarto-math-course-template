@@ -32,6 +32,9 @@
     \newcommand{\dropinlocation}{%
         {{< var logistics.dropin-location >}}%
     }    
+    \newcommand{\dropintime}{%
+        {{< var logistics.dropin-time >}}%
+    }
 
     \begin{tabular}{
     >{\raggedright\arraybackslash}p{0.9in}
@@ -54,6 +57,9 @@
     \textcolor{black}{\instructoroffice} &
     \cellcolor{lightgray}\textbf{Drop-In Location} &
     \textcolor{black}{\dropinlocation} \\
+    \midrule
+    \cellcolor{lightgray}\textbf{Drop-In Time} &
+    \multicolumn{3}{l}{\dropintime} \\
     \bottomrule
     \end{tabular}    
 ```
@@ -62,6 +68,7 @@
 
 ## Course Basics
 
++ **Instructor:** {{< var instructor.name >}}
 + **Instructor Office:** {{< var instructor.office >}}
 + **Class Location:** {{< var logistics.class-location >}}
 + **Class Time:** [{{< var logistics.class-time >}}]({{< var institution.class-times-url >}})

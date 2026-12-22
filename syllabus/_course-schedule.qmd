@@ -164,7 +164,7 @@
 #### Week 11:
 
 + **Review Sessions**
-+ [**Final Exam**]({{< var institution.exams-url >}}) due 2026-03-16 by 4 PM.
++ [**Final Exam**]({{< var institution.exams-url >}}) due 2026-06-08 by 4 PM.
 
 ::: {.content-visible when-format="pdf"}
 ```{=latex}

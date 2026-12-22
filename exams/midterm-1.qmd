@@ -41,7 +41,7 @@ As you proved in @prb-coherence-identity, sequential reflections on a 2-face yie
 $$
 \mathcal{S}(t) = \frac{1}{2\pi i} \oint_{\partial Q} \Trace \left( \mathcal{H}_\gamma(t)^{-1} \nabla_{\!t} \mathcal{H}_\gamma(t) \right) \dl{\tau}
 $$
-Assuming that for our specific hypersquare, this contour integral over the boundary $\partial Q$ simplifies exactly to the polynomial action $A(t)$ evaluated at phase $t$, use the critical phases of @prb-action-deriv to find the maximum discrete action the particle can accumulate before the holonomy forces a periodic phase shift.
+Assuming that for our specific hypersquare, this contour integral over the boundary $\partial Q$ simplifies exactly to the polynomial action $A(t)$ evaluated at phase $t$, use the critical phases of @prb-critical-phases to find the maximum discrete action the particle can accumulate before the holonomy forces a periodic phase shift.
 :::
 
 {{< include _blank-page.qmd >}}
